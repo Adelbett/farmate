@@ -1,0 +1,13 @@
+package com.example.farmmate.Services.GProduit;
+
+import tn.esprit.produit.entity.Produit;
+
+import java.util.List;
+
+public interface IproduitService {
+    Produit addPiste(Produit produit);
+    Produit updateProduit(Produit produit);
+    Produit retriveProduit(Long idProduit);
+    void deletePiste(Long idProduit);
+    List<Produit> retriveAll();
+}
