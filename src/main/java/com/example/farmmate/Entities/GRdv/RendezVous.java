@@ -6,6 +6,7 @@ import lombok.experimental.FieldDefaults;
 
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.time.LocalTime;
 
 @Entity
 @Getter
@@ -22,6 +23,8 @@ public class RendezVous implements Serializable {
     long userId;
 
     LocalDate dateRdv;
+
+    LocalTime heureRdv;
 
     @Enumerated(EnumType.STRING)
     StatusRdv statusrdv;
