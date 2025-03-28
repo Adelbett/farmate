@@ -17,15 +17,27 @@ public class PlanningRestController {
     @Autowired
     private IPlanningServices planningServices;
 
-    @PostMapping("addPlanning")
-    public Planning addPlanning(@RequestBody Planning planning){
-        return planningServices.addPlanning(planning);
+    @PostMapping("addPlanning/{specId}")
+    public Planning addPlanning(@RequestBody Planning planning, @PathVariable Long specId){
+        return planningServices.addPlanningWithDisponibilities(specId,planning);
     }
 
-    @PutMapping("updatePlanning")
-    public Planning updateDisponibilite(@RequestBody Planning planning){
-        return planningServices.updatePlanning(planning);
+    @PutMapping("/updatePlanning/{idPlanning}")
+    public Planning updatePlanning(@PathVariable Long idPlanning, @RequestBody Planning planning) {
+        return planningServices.updatePlanning(idPlanning, planning);
     }
+
+    @DeleteMapping("deleteplanningDispo/{idPlanning}")
+    public void deletePlanningOrDisponibilite(
+            @PathVariable Long idPlanning,
+            @RequestParam(required = false) Long idDisponibilite) {
+
+        planningServices.deletePlanningOrDisponibilite(idPlanning, idDisponibilite);
+
+
+    }
+
+
 
     @GetMapping("get/{numPlanning}")
     public Planning retrievePlanning(@PathVariable Long numPlanning){

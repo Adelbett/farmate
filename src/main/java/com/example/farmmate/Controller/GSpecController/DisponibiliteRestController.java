@@ -16,10 +16,7 @@ public class DisponibiliteRestController {
     @Autowired
     private IDisponibiliteServices disponibiliteServices;
 
-    @PostMapping("addDisponibilite")
-    public Disponibilite addDisponibilite(@RequestBody Disponibilite disponibilite){
-        return disponibiliteServices.addDisponibilite(disponibilite);
-    }
+
 
     @PutMapping("updateDisponibilite")
     public Disponibilite updateDisponibilite(@RequestBody Disponibilite disponibilite){

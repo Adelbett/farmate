@@ -24,9 +24,9 @@ public class Planning  implements Serializable {
 
 
     @OneToOne
-    Specialist specialist;
+    Specialist specialist;   //session
 
-    @OneToMany(mappedBy = "planning",cascade = CascadeType.REMOVE)
+    @OneToMany(mappedBy = "planning",cascade = CascadeType.ALL)
     Set<RendezVous> rendezVousSet;
 
     @OneToMany(mappedBy = "planning", cascade = CascadeType.ALL)
