@@ -5,8 +5,9 @@ import com.example.farmmate.Entities.GRdv.Disponibilite;
 import java.util.List;
 
 public interface IDisponibiliteServices {
+    Disponibilite addDisponibilite(Disponibilite disponibilite, Long idConnected);
 
-    Disponibilite updateDisponibilite(Disponibilite disponibilite);
+    Disponibilite updateDisponibilite(Long idDisponibilite,Disponibilite disponibilite);
     Disponibilite findDisponibilite(Long numDispo);
     void deleteDisponibilite(Long numDispo);
     List<Disponibilite> findAll();

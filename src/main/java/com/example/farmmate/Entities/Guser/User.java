@@ -2,8 +2,14 @@ package com.example.farmmate.Entities.Guser;
 
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "role", discriminatorType = DiscriminatorType.STRING)
+@Getter
+@Setter
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -12,9 +18,11 @@ public class User {
     private String password;
     private String email;
     private String phone;
-    @Enumerated(EnumType.STRING)
-    private Role role ;
-    
+
+
+
+
+
 
 
 }

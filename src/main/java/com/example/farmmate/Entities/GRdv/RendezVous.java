@@ -20,7 +20,7 @@ public class RendezVous implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
      long idRdv;
-    long userId;
+    long userId; //session
 
     LocalDate dateRdv;
 
@@ -30,12 +30,9 @@ public class RendezVous implements Serializable {
     StatusRdv statusrdv;
 
     @ManyToOne
-    Planning planning;
+    Disponibilite disponibilite;
 
     @OneToOne(mappedBy = "rendezvous")
     CriseAgricole criseAgricole;
-
-
-
 
 }

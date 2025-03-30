@@ -1,11 +1,13 @@
 package com.example.farmmate.Entities.GRdv;
 
+import com.example.farmmate.Entities.Guser.Specialist;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.io.Serializable;
 import java.time.LocalTime;
+import java.util.Set;
 
 @Entity
 @Getter
@@ -25,6 +27,12 @@ public class Disponibilite  implements Serializable {
     LocalTime heureDebut;
     LocalTime heureFin;
 
+
     @ManyToOne
-    Planning planning;
+    @JoinColumn(name = "specialist_id")
+    Specialist specialist;   //session
+
+    @OneToMany(mappedBy = "disponibilite",cascade = CascadeType.ALL)
+    Set<RendezVous> rendezVousSet;
+
 }

@@ -16,11 +16,17 @@ public class DisponibiliteRestController {
     @Autowired
     private IDisponibiliteServices disponibiliteServices;
 
+    @PostMapping("/addDispo/{idConnected}")
+
+    public Disponibilite addDisponibilite(@RequestBody Disponibilite disponibilite, @PathVariable Long idConnected) {
+        return disponibiliteServices.addDisponibilite(disponibilite, idConnected);
+
+    }
 
 
-    @PutMapping("updateDisponibilite")
-    public Disponibilite updateDisponibilite(@RequestBody Disponibilite disponibilite){
-        return disponibiliteServices.updateDisponibilite(disponibilite);
+    @PutMapping("updateDisponibilite/{idDispo}")
+    public Disponibilite updateDisponibilite(@PathVariable Long idDispo,@RequestBody Disponibilite disponibilite){
+        return disponibiliteServices.updateDisponibilite(idDispo,disponibilite);
     }
 
     @GetMapping("get/{numDisponibilite}")
@@ -32,5 +38,11 @@ public class DisponibiliteRestController {
     public List<Disponibilite> retrieveAllDisponibilities() {
 
         return disponibiliteServices.findAll();
+    }
+
+    @DeleteMapping("deleteDispo/{idDispo}")
+    public void deleteDispo(@PathVariable Long idDispo) {
+
+         disponibiliteServices.deleteDisponibilite(idDispo);
     }
 }

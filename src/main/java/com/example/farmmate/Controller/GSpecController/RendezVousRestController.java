@@ -15,14 +15,14 @@ public class RendezVousRestController {
     @Autowired
     private IRendezVousServices rendezVousServices;
 
-    @PostMapping("addRendezVous")
-    public RendezVous addRendezVous(@RequestBody  RendezVous rendezVous){
-        return rendezVousServices.addRendezVous(rendezVous);
+    @PostMapping("addRendezVous/{idDispo}/{idUser}")
+    public RendezVous addRendezVous(@RequestBody  RendezVous rendezVous,@PathVariable Long idDispo,@PathVariable Long idUser){
+        return rendezVousServices.addRendezVous(rendezVous,idDispo,idUser);
     }
 
-    @PutMapping("updateRendezVous")
-    public RendezVous updateRendezVous(@RequestBody RendezVous rendezVous){
-        return rendezVousServices.updateRendezVous(rendezVous);
+    @PutMapping("updateRendezVous/{idRdv}")
+    public RendezVous updateRendezVous(@PathVariable Long idRdv,@RequestBody RendezVous rendezVous){
+        return rendezVousServices.updateRendezVous(idRdv,rendezVous);
     }
 
     @GetMapping("get/{numRendezVous}")

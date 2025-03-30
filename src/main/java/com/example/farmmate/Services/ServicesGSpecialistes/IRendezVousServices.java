@@ -6,8 +6,8 @@ import com.example.farmmate.Entities.GRdv.RendezVous;
 import java.util.List;
 
 public interface IRendezVousServices {
-    RendezVous addRendezVous(RendezVous rendezVous);
-    RendezVous updateRendezVous(RendezVous rendezVous);
+    RendezVous addRendezVous(RendezVous rendezVous,  Long idDisponibilite,Long idUser);
+    RendezVous updateRendezVous(Long idRdv, RendezVous newRdv);
     RendezVous findRendezVous(Long numRendezVous);
     void deleteRendezVous(Long numRendezVous);
     List<RendezVous> findAll();

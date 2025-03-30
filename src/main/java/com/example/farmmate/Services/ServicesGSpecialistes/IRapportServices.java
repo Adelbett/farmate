@@ -1,6 +1,5 @@
 package com.example.farmmate.Services.ServicesGSpecialistes;
 
-import com.example.farmmate.Entities.GRdv.Planning;
 import com.example.farmmate.Entities.GRdv.Rapport;
 
 import java.util.List;
