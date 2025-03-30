@@ -17,7 +17,7 @@ public class RendezVousRestController {
 
     @PostMapping("addRendezVous/{idDispo}/{idUser}")
     public RendezVous addRendezVous(@RequestBody  RendezVous rendezVous,@PathVariable Long idDispo,@PathVariable Long idUser){
-        return rendezVousServices.addRendezVous(rendezVous,idDispo,idUser);
+        return rendezVousServices.associateRendezVousToDispo(rendezVous,idDispo,idUser);
     }
 
     @PutMapping("updateRendezVous/{idRdv}")

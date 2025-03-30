@@ -25,7 +25,7 @@ public class RendezVousServices implements IRendezVousServices {
     private IDisponibiliteRepository disponibiliteRepository;
 
     @Override
-    public RendezVous addRendezVous(RendezVous rendezVous, Long idDisponibilite,Long idUser) {
+    public RendezVous associateRendezVousToDispo(RendezVous rendezVous, Long idDisponibilite,Long idUser) {
 
         // 1. Récupérer l'utilisateur en fonction de l'ID
         User user = userRepo.findById(idUser)
