@@ -1,6 +1,6 @@
 package com.example.farmmate.Services.GProduit;
 
-import tn.esprit.produit.entity.Produit;
+import com.example.farmmate.Entities.GProduit.Produit;
 
 import java.util.List;
 

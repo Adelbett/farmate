@@ -1,9 +1,10 @@
 package com.example.farmmate.Services.GProduit;
 
+import com.example.farmmate.Entities.GProduit.Panier;
+import com.example.farmmate.Repositories.GProduit.PanierRep;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
-import tn.esprit.produit.entity.Panier;
-import tn.esprit.produit.repository.PanierRep;
+
 
 import java.util.List;
 @AllArgsConstructor
