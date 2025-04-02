@@ -2,6 +2,8 @@ package com.example.farmmate.Controller.GProduit;
 
 import com.example.farmmate.Entities.GProduit.Produit;
 import com.example.farmmate.Services.GProduit.ProduitService;
+import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -9,11 +11,14 @@ import java.util.List;
 
 @RestController
 @RequestMapping("produit")
+@AllArgsConstructor
+@CrossOrigin("*")
 public class ProduitController {
+    @Autowired
     ProduitService produitService ;
-    @PostMapping("addProduit")
-    public Produit addPiste(@RequestBody Produit produit) {
-        return produitService.addPiste(produit);
+    @PostMapping("addProduit/{idUser}")
+    public Produit addProduit(@RequestBody Produit produit,@PathVariable Long idUser) {
+        return produitService.addProduit(produit, idUser);
     }
     @PutMapping("updateProduit")
 

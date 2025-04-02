@@ -9,6 +9,8 @@ import java.util.List;
 
 @RestController
 @RequestMapping("panier")
+@CrossOrigin("*")
+
 public class PanierController {
     PanierService panierService ;
     @PostMapping("addPanier")

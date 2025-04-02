@@ -1,4 +1,5 @@
 package com.example.farmmate.Entities.GProduit;
+import com.example.farmmate.Entities.Guser.Agriculteur;
 import com.example.farmmate.Entities.Guser.User;
 import jakarta.persistence.*;
 import lombok.*;
@@ -30,7 +31,7 @@ public class Produit {
      @ManyToOne
      Panier panier;
      @ManyToOne
-     User user ;
+     Agriculteur agriculteur ;
 
 
 }

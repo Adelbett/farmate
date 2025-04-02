@@ -5,7 +5,7 @@ import com.example.farmmate.Entities.GProduit.Produit;
 import java.util.List;
 
 public interface IproduitService {
-    Produit addPiste(Produit produit);
+    Produit addProduit(Produit produit ,Long idUser);
     Produit updateProduit(Produit produit);
     Produit retriveProduit(Long idProduit);
     void deletePiste(Long idProduit);
