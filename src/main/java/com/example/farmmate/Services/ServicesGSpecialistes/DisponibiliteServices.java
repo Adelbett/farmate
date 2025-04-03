@@ -10,6 +10,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -84,4 +85,22 @@ public class DisponibiliteServices implements IDisponibiliteServices {
     public List<Disponibilite> findAll() {  //faire un affichage de dispo par specialiste
         return disponibiliteRepository.findAll();
     }
+
+    @Override
+    public List<Disponibilite> ListDispoByUser(Long idUser) {
+
+List<Disponibilite> listd = disponibiliteRepository.findAll();
+List<Disponibilite> ListRes=new ArrayList<>();
+listd.forEach(disponibilite -> {
+
+    if(disponibilite.getSpecialist().getIdUser()==idUser)
+        ListRes.add(disponibilite);
+        }
+
+
+
+        );
+return ListRes;
+    }
+
 }

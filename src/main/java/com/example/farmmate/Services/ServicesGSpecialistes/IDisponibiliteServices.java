@@ -11,4 +11,5 @@ public interface IDisponibiliteServices {
     Disponibilite findDisponibilite(Long numDispo);
     void deleteDisponibilite(Long numDispo);
     List<Disponibilite> findAll();
+    List<Disponibilite> ListDispoByUser(Long idUser);
 }

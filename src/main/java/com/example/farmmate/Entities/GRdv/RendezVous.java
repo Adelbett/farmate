@@ -1,5 +1,6 @@
 package com.example.farmmate.Entities.GRdv;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -30,6 +31,8 @@ public class RendezVous implements Serializable {
     StatusRdv statusrdv;
 
     @ManyToOne
+    @JsonBackReference  // Ajout de cette annotation pour ignorer la sérialisation côté RendezVous
+
     Disponibilite disponibilite;
 
     @OneToOne(mappedBy = "rendezvous")

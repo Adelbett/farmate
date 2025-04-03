@@ -10,6 +10,7 @@ import java.util.List;
 
 @RestController
 @AllArgsConstructor
+@CrossOrigin("*")
 @RequestMapping("disponibilite")
 public class DisponibiliteRestController {
 
@@ -44,5 +45,12 @@ public class DisponibiliteRestController {
     public void deleteDispo(@PathVariable Long idDispo) {
 
          disponibiliteServices.deleteDisponibilite(idDispo);
+    }
+
+    @GetMapping("/ViewDispo/{idConnected}")
+
+    public List<Disponibilite> ViewDispo( @PathVariable Long idConnected) {
+        return disponibiliteServices.ListDispoByUser(idConnected);
+
     }
 }
