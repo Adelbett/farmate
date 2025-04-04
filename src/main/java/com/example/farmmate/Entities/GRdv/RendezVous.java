@@ -35,7 +35,7 @@ public class RendezVous implements Serializable {
 
     Disponibilite disponibilite;
 
-    @OneToOne(mappedBy = "rendezvous")
+    @OneToOne
     CriseAgricole criseAgricole;
 
 }

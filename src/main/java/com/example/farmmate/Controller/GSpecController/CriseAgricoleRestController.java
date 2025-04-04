@@ -2,6 +2,7 @@ package com.example.farmmate.Controller.GSpecController;
 
 
 import com.example.farmmate.Entities.GRdv.CriseAgricole;
+import com.example.farmmate.Entities.Guser.Specialist;
 import com.example.farmmate.Services.ServicesGSpecialistes.ICriseAgricoleServices;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,15 +12,17 @@ import java.util.List;
 
 @RestController
 @AllArgsConstructor
+@CrossOrigin("*")
 @RequestMapping("criseagricole")
+
 public class CriseAgricoleRestController {
 
     @Autowired
     private ICriseAgricoleServices criseAgricoleServices;
 
-    @PostMapping("addCriseAgricole")
-    public CriseAgricole addCriseAgricole(@RequestBody  CriseAgricole criseAgricole){
-        return criseAgricoleServices.addCrise(criseAgricole);
+    @PostMapping("addCriseAgricole/{userId}")
+    public CriseAgricole addCriseAgricole(@RequestBody  CriseAgricole criseAgricole,@PathVariable Long userId){
+        return criseAgricoleServices.addCrise(criseAgricole,userId);
     }
 
     @PutMapping("updateCriseAgricole")
@@ -36,6 +39,11 @@ public class CriseAgricoleRestController {
     public List< CriseAgricole> retrieveAllCriseAgricole() {
 
         return criseAgricoleServices.findAll();
+    }
+
+    @PostMapping ("/soumettre")
+    public List<Specialist> getSpecialistesByCultureAndSpecialite(@RequestBody CriseAgricole criseAgricole) {
+        return criseAgricoleServices.SpecialistBySpecialite(criseAgricole);
     }
 
 }

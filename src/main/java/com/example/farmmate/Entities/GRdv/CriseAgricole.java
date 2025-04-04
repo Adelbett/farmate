@@ -17,12 +17,15 @@ public class CriseAgricole implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
    long idCrise ;
 
-
+    long userId;
     @Enumerated(EnumType.STRING)
    TypeCulture culture ; //enum
 
 Float superficie;  //impactée
 String localisation ; //avec maps
+
+    @Lob
+    @Column(columnDefinition = "LONGTEXT")
 String image; //s il veut poster une image de probleme
 
 /*@ElementCollection
@@ -32,7 +35,7 @@ Float temperature;
 Float humidite;
 
 Float estimationRisque; //pour des previsions , si risque elevé prise de rdv auto ou prop directe
-    @OneToOne
+    @OneToOne(mappedBy = "criseAgricole")
     RendezVous rendezvous;
 
     @OneToOne
