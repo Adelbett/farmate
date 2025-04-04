@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.sql.Date;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -167,4 +168,19 @@ public class PanierService implements IpanierService{
 
         // Sauvegarder le panier après suppression du produit
         return panierRep.save(panier);
-}}
+}
+
+    @Override
+    public List<Produit> getProduitsDuPanier(Long idUsersession) {
+        System.out.println("ID utilisateur reçu: " + idUsersession);
+        // Récupérer le panier de l'utilisateur
+        Panier panier = panierRep.findByUserId(idUsersession);
+        if (panier == null) {
+            throw new RuntimeException("Panier non trouvé pour l'utilisateur ID: " + idUsersession);
+        }
+
+        // Retourner la liste des produits du panier
+        return new ArrayList<>(panier.getProduits());
+    }
+    }
+

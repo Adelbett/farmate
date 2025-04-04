@@ -12,5 +12,4 @@ public interface IproduitService {
     void deletePiste(Long idProduit);
     List<Produit> retriveAll();
     public List<Produit> ListProduitByUser(Long idUser) ;
-
 }

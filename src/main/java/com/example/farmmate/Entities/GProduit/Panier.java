@@ -1,5 +1,6 @@
 package com.example.farmmate.Entities.GProduit;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -20,6 +21,7 @@ public class Panier {
     private Long idPanier ;
     private Date dateCreation ;
     @OneToMany(mappedBy = "panier", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JsonManagedReference
     Set<Produit>produits;
     long userId;
 

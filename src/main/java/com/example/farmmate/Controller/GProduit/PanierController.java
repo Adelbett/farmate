@@ -53,4 +53,9 @@ public class PanierController {
     public Panier supprimerProduitDuPanier(@PathVariable Long idUsersession, @PathVariable Long idproduit){
         return  panierService.supprimerProduitDuPanier(idUsersession,idproduit);
     }
-}
+    @GetMapping("/getProduitsDuPanier/{idUsersession}")
+    public List<Produit> getProduitsDuPanier(@PathVariable Long idUsersession) {
+        return panierService.getProduitsDuPanier(idUsersession);
+
+    }
+    }
