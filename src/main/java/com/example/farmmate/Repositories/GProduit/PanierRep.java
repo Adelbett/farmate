@@ -7,4 +7,6 @@ import org.springframework.stereotype.Repository;
 @Repository
 
 public interface PanierRep extends JpaRepository<Panier,Long> {
+    Panier findByUserId(Long userId);
+
 }

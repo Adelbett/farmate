@@ -28,7 +28,10 @@ public class Produit {
     private StatusProduit statusProduit;
     @Enumerated(EnumType.STRING)
     private CategorieProduit categorieProduit;
-     @ManyToOne
+    @JoinColumn(name = "id_panier") // Nom de la colonne de la clé étrangère
+    private  int quantitePanier ;
+
+    @ManyToOne
      Panier panier;
      @ManyToOne
      Agriculteur agriculteur ;

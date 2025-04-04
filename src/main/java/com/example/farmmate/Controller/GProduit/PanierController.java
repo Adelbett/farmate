@@ -1,21 +1,29 @@
 package com.example.farmmate.Controller.GProduit;
 
 import com.example.farmmate.Entities.GProduit.Panier;
+import com.example.farmmate.Entities.GProduit.Produit;
 import com.example.farmmate.Services.GProduit.PanierService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @RestController
 @RequestMapping("panier")
 @CrossOrigin("*")
 
 public class PanierController {
+    @Autowired
+
     PanierService panierService ;
-    @PostMapping("addPanier")
-    public Panier addPanier(@RequestBody Panier panier) {
-        return panierService.addPanier(panier);
+    @PostMapping("addPanier/{idUsersession}/{idproduit}")
+    public Panier addPanier( @PathVariable Long idUsersession, @PathVariable Long idproduit,@RequestBody Map<String, Integer> requestBody) {
+        int quantitePanier = requestBody.get("quantitePanier");
+
+        return panierService.addPanier(idUsersession,idproduit,quantitePanier);
     }@PutMapping("updatePanier")
 
 
@@ -35,5 +43,14 @@ public class PanierController {
 
     public List<Panier> retriveAll() {
         return panierService.retriveAll();
+    }
+    @GetMapping("calculerTotalPanier/{idUsersession}")
+
+    public long  calculerTotalPanier(@PathVariable Long idUsersession) {
+        return panierService.calculerTotalPanier(idUsersession);
+    }
+    @DeleteMapping("supprimerProduitDuPanier/{idUsersession}/{idproduit}")
+    public Panier supprimerProduitDuPanier(@PathVariable Long idUsersession, @PathVariable Long idproduit){
+        return  panierService.supprimerProduitDuPanier(idUsersession,idproduit);
     }
 }

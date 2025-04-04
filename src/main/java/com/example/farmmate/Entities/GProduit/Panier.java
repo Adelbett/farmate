@@ -19,8 +19,9 @@ public class Panier {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idPanier ;
     private Date dateCreation ;
-    @OneToMany(mappedBy = "panier")
+    @OneToMany(mappedBy = "panier", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     Set<Produit>produits;
     long userId;
+
 
 }
