@@ -1,5 +1,6 @@
 package com.example.farmmate.Services.ServicesGSpecialistes;
 
+import com.example.farmmate.Entities.GRdv.CriseAgricole;
 import com.example.farmmate.Entities.GRdv.Rapport;
 import com.example.farmmate.Entities.GRdv.RendezVous;
 import com.example.farmmate.Entities.GRdv.RendezVousDTO;
@@ -22,4 +23,6 @@ public interface IRendezVousServices {
     List<RendezVousDTO> getALLRDVAG(Long idUser);
 
     List<RendezVousDTO> getVALIDRDVAG(Long idUser);
+
+    RendezVousDTO getRDVASSCrisis(Long idCrisis);
 }

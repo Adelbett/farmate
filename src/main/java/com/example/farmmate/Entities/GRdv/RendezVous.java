@@ -37,12 +37,11 @@ public class RendezVous implements Serializable {
     @Enumerated(EnumType.STRING)
     StatusRdv statusrdv;
 
+
     @ManyToOne
-
-
     Disponibilite disponibilite;
 
-    @OneToOne
+    @OneToOne( orphanRemoval = true)
 
     CriseAgricole criseAgricole;
 

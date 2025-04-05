@@ -8,12 +8,16 @@ import com.example.farmmate.Repositories.RepoGSpescialistes.IDisponibiliteReposi
 import com.example.farmmate.Repositories.RepoGSpescialistes.IRendezVousRepository;
 import com.example.farmmate.Repositories.RepoGSpescialistes.IUserRepo;
 import com.example.farmmate.Services.ServicesGSpecialistes.IRendezVousServices;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @AllArgsConstructor
@@ -24,6 +28,7 @@ public class RendezVousServices implements IRendezVousServices {
     private IUserRepo userRepo;
     private IDisponibiliteRepository disponibiliteRepository;
 private ICriseAgricoleRepository criseAgricoleRepository;
+private DisponibiliteServices disponibiliteServices;
     @Override
     public RendezVous associateRendezVousToDispo(RendezVous rendezVous, Long idDisponibilite,Long idUser,Long criseId) {
 
@@ -60,39 +65,51 @@ rendezVous.setCriseAgricole(criseAgricole);
         RendezVous existingRdv = rendezVousRepository.findById(idRdv)
                 .orElseThrow(() -> new RuntimeException("Rendez-vous non trouvé avec l'ID : " + idRdv));
 
-        // Vérifier si la date du rendez-vous est null
-        if (newRdv.getDateRdv() != null) {
-            // Vérifier si le jour du rendez-vous et la disponibilité sont compatibles
-            if (!JourSemaine.fromDayOfWeek(newRdv.getDateRdv().getDayOfWeek()).equals(existingRdv.getDisponibilite().getJour())) {
-                throw new RuntimeException("Le rendez-vous n'est pas compatible avec la disponibilité du spécialiste.");
-            }
-            existingRdv.setDateRdv(newRdv.getDateRdv());
+        Long idUser = existingRdv.getDisponibilite().getSpecialist().getIdUser();
+        List<Disponibilite> listDispo = disponibiliteServices.ListDispoByUser(idUser);
+
+        // Si le statut actuel est VALIDE, on met automatiquement EN_COURS
+        if (existingRdv.getStatusrdv() == StatusRdv.VALIDE) {
+            newRdv.setStatusrdv(StatusRdv.EN_COURS);
         }
 
-        // Vérifier si l'heure du rendez-vous est null
-        if (newRdv.getHeureRdv() != null) {
-            // Vérifier si l'heure du rendez-vous est dans l'intervalle de la disponibilité du spécialiste
-            if (newRdv.getHeureRdv().isBefore(existingRdv.getDisponibilite().getHeureDebut()) ||
-                    newRdv.getHeureRdv().isAfter(existingRdv.getDisponibilite().getHeureFin())) {
-                throw new RuntimeException("L'heure du rendez-vous n'est pas dans l'intervalle de la disponibilité du spécialiste.");
+        // Vérifier la date et heure du RDV
+        if (newRdv.getDateRdv() != null && newRdv.getHeureRdv() != null) {
+            JourSemaine jourRdv = JourSemaine.fromDayOfWeek(newRdv.getDateRdv().getDayOfWeek());
+            LocalTime heureRdv = newRdv.getHeureRdv();
+
+            // Vérifier s’il existe une dispo compatible
+            boolean dispoCompatible = listDispo.stream().anyMatch(dispo ->
+                    dispo.getJour().equals(jourRdv) &&
+                            !heureRdv.isBefore(dispo.getHeureDebut()) &&
+                            !heureRdv.isAfter(dispo.getHeureFin())
+            );
+
+            if (!dispoCompatible) {
+                throw new RuntimeException("Aucune disponibilité du spécialiste ne correspond à la date/heure du rendez-vous.");
             }
+
+            existingRdv.setDateRdv(newRdv.getDateRdv());
+            existingRdv.setHeureRdv(newRdv.getHeureRdv());
+        } else if (newRdv.getDateRdv() != null) {
+            existingRdv.setDateRdv(newRdv.getDateRdv());
+        } else if (newRdv.getHeureRdv() != null) {
             existingRdv.setHeureRdv(newRdv.getHeureRdv());
         }
 
-        // Vérifier si le statut du rendez-vous est null
+        // Mettre à jour le statut si fourni
         if (newRdv.getStatusrdv() != null) {
             existingRdv.setStatusrdv(newRdv.getStatusrdv());
         }
 
-        // Autres champs à vérifier et mettre à jour si nécessaire
-        // Par exemple, vérifier si d'autres attributs comme "disponibilite" sont null
+        // Mettre à jour la disponibilité si elle est fournie
         if (newRdv.getDisponibilite() != null) {
             existingRdv.setDisponibilite(newRdv.getDisponibilite());
         }
 
-        // Sauvegarder le rendez-vous mis à jour
         return rendezVousRepository.save(existingRdv);
     }
+
 
 
     @Override
@@ -101,8 +118,22 @@ rendezVous.setCriseAgricole(criseAgricole);
     }
 
     @Override
+    @Transactional
     public void deleteRendezVous(Long numRendezVous) {
-rendezVousRepository.deleteById(numRendezVous);
+        Optional<RendezVous> optionalRDV = rendezVousRepository.findById(numRendezVous);
+
+        if (optionalRDV.isPresent()) {
+            RendezVous rdv = optionalRDV.get();
+
+            // ⚠️ Dissocier les entités associées pour éviter l’erreur
+            rdv.setDisponibilite(null);
+            rdv.setCriseAgricole(null);
+
+            // Maintenant, suppression sécurisée
+            rendezVousRepository.delete(rdv);
+        } else {
+            throw new EntityNotFoundException("Rendez-vous introuvable avec l'id : " + numRendezVous);
+        }
     }
 
     @Override
@@ -231,6 +262,23 @@ rendezVousRepository.deleteById(numRendezVous);
 
         return result;
     }
+
+    @Override
+    public RendezVousDTO getRDVASSCrisis(Long idCrisis) {
+        CriseAgricole crisis = criseAgricoleRepository.findById(idCrisis).orElse(null);
+        if (crisis == null) return null;
+
+        List<RendezVous> listrdv = rendezVousRepository.findAll();
+
+        for (RendezVous rdv : listrdv) {
+            if (rdv.getCriseAgricole() != null && rdv.getCriseAgricole().equals(crisis)) {
+                return new RendezVousDTO(rdv);
+            }
+        }
+
+        return null;
+    }
+
 
 
 }

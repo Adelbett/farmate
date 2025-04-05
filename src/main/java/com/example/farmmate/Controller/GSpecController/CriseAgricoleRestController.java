@@ -2,6 +2,7 @@ package com.example.farmmate.Controller.GSpecController;
 
 
 import com.example.farmmate.Entities.GRdv.CriseAgricole;
+import com.example.farmmate.Entities.GRdv.CriseAgricoleDTO;
 import com.example.farmmate.Entities.Guser.Specialist;
 import com.example.farmmate.Services.ServicesGSpecialistes.ICriseAgricoleServices;
 import lombok.AllArgsConstructor;
@@ -44,6 +45,11 @@ public class CriseAgricoleRestController {
     @PostMapping ("/soumettre")
     public List<Specialist> getSpecialistesByCultureAndSpecialite(@RequestBody CriseAgricole criseAgricole) {
         return criseAgricoleServices.SpecialistBySpecialite(criseAgricole);
+    }
+
+    @GetMapping("allCrisisByUser/{userId}")
+    public List<CriseAgricoleDTO> CriseByUserID(@PathVariable Long userId){
+        return criseAgricoleServices.CriseByUserID(userId);
     }
 
 }

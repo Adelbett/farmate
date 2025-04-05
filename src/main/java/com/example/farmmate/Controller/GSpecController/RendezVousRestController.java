@@ -1,5 +1,6 @@
 package com.example.farmmate.Controller.GSpecController;
 
+import com.example.farmmate.Entities.GRdv.CriseAgricole;
 import com.example.farmmate.Entities.GRdv.RendezVous;
 import com.example.farmmate.Entities.GRdv.RendezVousDTO;
 import com.example.farmmate.Services.ServicesGSpecialistes.IRendezVousServices;
@@ -67,5 +68,15 @@ public class RendezVousRestController {
     @GetMapping("getVALIDRDVAG/{idUser}")
     public List<RendezVousDTO> getVALIDRDVAG(@PathVariable  Long idUser) {
         return rendezVousServices.getVALIDRDVAG(idUser);
+    }
+
+    @GetMapping("RDVByCRISIS/{idCrisis}")
+    public RendezVousDTO getRDVASSCrisis(@PathVariable Long idCrisis){
+        return rendezVousServices.getRDVASSCrisis(idCrisis);
+    }
+
+    @DeleteMapping ("deleteRDV/{idRDV}")
+    public   void deleteRendezVous(@PathVariable Long idRDV){
+        rendezVousServices.deleteRendezVous(idRDV);
     }
 }

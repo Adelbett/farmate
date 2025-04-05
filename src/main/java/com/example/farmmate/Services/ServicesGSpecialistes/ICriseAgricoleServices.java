@@ -1,6 +1,7 @@
 package com.example.farmmate.Services.ServicesGSpecialistes;
 
 import com.example.farmmate.Entities.GRdv.CriseAgricole;
+import com.example.farmmate.Entities.GRdv.CriseAgricoleDTO;
 import com.example.farmmate.Entities.Guser.Specialist;
 
 import java.util.List;
@@ -14,5 +15,7 @@ public interface ICriseAgricoleServices {
     List<CriseAgricole> findAll();
 
     List<Specialist> SpecialistBySpecialite(CriseAgricole crise);
+List<CriseAgricoleDTO> CriseByUserID(Long userID);
+
 
 }

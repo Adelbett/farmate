@@ -28,4 +28,8 @@ public class RendezVousDTO {
         this.heureRdv = heureRdv;
         this.statusrdv = statusrdv;
     }
+
+    public RendezVousDTO() {
+
+    }
 }

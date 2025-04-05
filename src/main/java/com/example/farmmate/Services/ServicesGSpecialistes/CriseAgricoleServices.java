@@ -1,6 +1,8 @@
 package com.example.farmmate.Services.ServicesGSpecialistes;
 
 import com.example.farmmate.Entities.GRdv.CriseAgricole;
+import com.example.farmmate.Entities.GRdv.CriseAgricoleDTO;
+import com.example.farmmate.Entities.GRdv.Disponibilite;
 import com.example.farmmate.Entities.GRdv.TypeCulture;
 import com.example.farmmate.Entities.Guser.Specialist;
 import com.example.farmmate.Entities.Guser.TypeSpecialiste;
@@ -12,6 +14,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -63,6 +66,34 @@ public class CriseAgricoleServices implements ICriseAgricoleServices {
                 .map(user -> (Specialist) user) // Convertir User en Specialiste
                 .filter(specialiste -> specialiste.getSpecialite() == specialisteType) // Filtrer par spécialité
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<CriseAgricoleDTO> CriseByUserID(Long userID) {
+
+        List<CriseAgricole> listALLcrisis = criseAgricoleRepository.findAll();
+        List<CriseAgricoleDTO> ListRes = new ArrayList<>();
+
+        for (CriseAgricole crisis : listALLcrisis) {
+            if (crisis.getUserId() == userID) {
+                // Crée un DTO et mappe les champs
+                CriseAgricoleDTO criseDTO = new CriseAgricoleDTO(
+                        crisis.getIdCrise(),
+                        crisis.getUserId(),
+                        crisis.getCulture(),
+                        crisis.getSuperficie(),
+                        crisis.getLocalisation(),
+                        crisis.getImage(),
+                        crisis.getTemperature(),
+                        crisis.getHumidite(),
+                        crisis.getEstimationRisque(),
+                        crisis.getRendezvous() != null ? crisis.getRendezvous().getIdRdv() : null, // Si tu veux l'id du RDV
+                        crisis.getRapport() != null ? crisis.getRapport().getIdRapport() : null // Si tu veux l'id du Rapport
+                );
+                ListRes.add(criseDTO);
+            }
+        }
+        return ListRes;
     }
 
 
