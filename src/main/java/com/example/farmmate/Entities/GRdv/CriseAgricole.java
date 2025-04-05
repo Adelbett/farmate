@@ -1,5 +1,8 @@
 package com.example.farmmate.Entities.GRdv;
 
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -12,6 +15,10 @@ import java.io.Serializable;
 @NoArgsConstructor
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
+@JsonIdentityInfo(
+        generator = ObjectIdGenerators.PropertyGenerator.class,
+        property = "idCrise"
+)
 public class CriseAgricole implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -36,6 +43,7 @@ Float humidite;
 
 Float estimationRisque; //pour des previsions , si risque elevé prise de rdv auto ou prop directe
     @OneToOne(mappedBy = "criseAgricole")
+
     RendezVous rendezvous;
 
     @OneToOne

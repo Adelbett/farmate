@@ -1,10 +1,9 @@
 package com.example.farmmate.Services.ServicesGSpecialistes;
 
-import com.example.farmmate.Entities.GRdv.Disponibilite;
-import com.example.farmmate.Entities.GRdv.JourSemaine;
-import com.example.farmmate.Entities.GRdv.RendezVous;
+import com.example.farmmate.Entities.GRdv.*;
 import com.example.farmmate.Entities.Guser.Specialist;
 import com.example.farmmate.Entities.Guser.User;
+import com.example.farmmate.Repositories.RepoGSpescialistes.ICriseAgricoleRepository;
 import com.example.farmmate.Repositories.RepoGSpescialistes.IDisponibiliteRepository;
 import com.example.farmmate.Repositories.RepoGSpescialistes.IRendezVousRepository;
 import com.example.farmmate.Repositories.RepoGSpescialistes.IUserRepo;
@@ -13,6 +12,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -23,9 +23,9 @@ public class RendezVousServices implements IRendezVousServices {
     private IRendezVousRepository rendezVousRepository;
     private IUserRepo userRepo;
     private IDisponibiliteRepository disponibiliteRepository;
-
+private ICriseAgricoleRepository criseAgricoleRepository;
     @Override
-    public RendezVous associateRendezVousToDispo(RendezVous rendezVous, Long idDisponibilite,Long idUser) {
+    public RendezVous associateRendezVousToDispo(RendezVous rendezVous, Long idDisponibilite,Long idUser,Long criseId) {
 
         // 1. Récupérer l'utilisateur en fonction de l'ID
         User user = userRepo.findById(idUser)
@@ -48,7 +48,8 @@ public class RendezVousServices implements IRendezVousServices {
 
         // 5. Associer le rendez-vous à la disponibilité
         rendezVous.setDisponibilite(disponibilite);
-
+        CriseAgricole criseAgricole=criseAgricoleRepository.findById(criseId).orElse(null);
+rendezVous.setCriseAgricole(criseAgricole);
         // 6. Sauvegarder et retourner le rendez-vous
         return rendezVousRepository.save(rendezVous);
     }
@@ -108,4 +109,128 @@ rendezVousRepository.deleteById(numRendezVous);
     public List<RendezVous> findAll() {
         return rendezVousRepository.findAll();
     }
+
+    @Override
+    public List<RendezVousDTO> getRDVSpec(Long idSpec) {
+        User user = userRepo.findById(idSpec).orElse(null);
+        Specialist spec = (Specialist) user;
+
+        List<RendezVous> listrdv = rendezVousRepository.findAll();
+        List<RendezVousDTO> result = new ArrayList<>();
+
+        listrdv.forEach(rdv -> {
+            if (rdv.getDisponibilite().getSpecialist().equals(spec) && rdv.getStatusrdv()==StatusRdv.VALIDE) {
+                result.add(new RendezVousDTO(rdv));
+            }
+        });
+
+        return result;
+    }
+
+    @Override
+    public List<RendezVousDTO> getALLRDVSpec(Long idSpec) {
+        User user = userRepo.findById(idSpec).orElse(null);
+        Specialist spec = (Specialist) user;
+
+        List<RendezVous> listrdv = rendezVousRepository.findAll();
+        List<RendezVousDTO> result = new ArrayList<>();
+
+        listrdv.forEach(rdv -> {
+            if (rdv.getDisponibilite().getSpecialist().equals(spec) ) {
+                result.add(new RendezVousDTO(rdv));
+            }
+        });
+
+        return result;
+    }
+
+    @Override
+    public RendezVousDTO updateRDVStatusToValid(Long idRDV) {
+        // Recherche du rendez-vous à partir de l'ID
+        RendezVous rendezVous = rendezVousRepository.findById(idRDV).orElse(null);
+
+        if (rendezVous != null) {
+            // Mise à jour du statut du RDV
+            rendezVous.setStatusrdv(StatusRdv.VALIDE);
+
+            // Sauvegarde du rendez-vous mis à jour dans la base de données
+            rendezVous = rendezVousRepository.save(rendezVous);
+
+            // Conversion en RendezVousDTO
+            RendezVousDTO rendezVousDTO = new RendezVousDTO(
+                    rendezVous.getIdRdv(),
+                    rendezVous.getUserId(),
+                    rendezVous.getDateRdv(),
+                    rendezVous.getHeureRdv(),
+                    rendezVous.getStatusrdv()
+            );
+
+            return rendezVousDTO;
+        }
+
+        // Si le rendez-vous n'a pas été trouvé, retourne null ou un DTO avec des valeurs par défaut
+        return null;
+    }
+
+    @Override
+    public RendezVousDTO updateRDVStatusToANNULE(Long idRDV) {
+        // Recherche du rendez-vous à partir de l'ID
+        RendezVous rendezVous = rendezVousRepository.findById(idRDV).orElse(null);
+
+        if (rendezVous != null) {
+            // Mise à jour du statut du RDV
+            rendezVous.setStatusrdv(StatusRdv.ANNULE);
+
+            // Sauvegarde du rendez-vous mis à jour dans la base de données
+            rendezVous = rendezVousRepository.save(rendezVous);
+
+            // Conversion en RendezVousDTO
+            RendezVousDTO rendezVousDTO = new RendezVousDTO(
+                    rendezVous.getIdRdv(),
+                    rendezVous.getUserId(),
+                    rendezVous.getDateRdv(),
+                    rendezVous.getHeureRdv(),
+                    rendezVous.getStatusrdv()
+            );
+
+            return rendezVousDTO;
+        }
+
+        // Si le rendez-vous n'a pas été trouvé, retourne null ou un DTO avec des valeurs par défaut
+        return null;
+    }
+
+    @Override
+    public List<RendezVousDTO> getALLRDVAG(Long idUser) {
+
+
+
+        List<RendezVous> listrdv = rendezVousRepository.findAll();
+        List<RendezVousDTO> result = new ArrayList<>();
+
+        listrdv.forEach(rdv -> {
+            if (rdv.getUserId()==idUser ) {
+                result.add(new RendezVousDTO(rdv));
+            }
+        });
+
+        return result;
+    }
+
+    @Override
+    public List<RendezVousDTO> getVALIDRDVAG(Long idUser) {
+
+        List<RendezVous> listrdv = rendezVousRepository.findAll();
+        List<RendezVousDTO> result = new ArrayList<>();
+
+        listrdv.forEach(rdv -> {
+            if (rdv.getUserId()==idUser && rdv.getStatusrdv()==StatusRdv.VALIDE) {
+                result.add(new RendezVousDTO(rdv));
+            }
+        });
+
+        return result;
+    }
+
+
 }

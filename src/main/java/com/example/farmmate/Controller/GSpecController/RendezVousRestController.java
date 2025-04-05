@@ -1,6 +1,7 @@
 package com.example.farmmate.Controller.GSpecController;
 
 import com.example.farmmate.Entities.GRdv.RendezVous;
+import com.example.farmmate.Entities.GRdv.RendezVousDTO;
 import com.example.farmmate.Services.ServicesGSpecialistes.IRendezVousServices;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,9 +17,9 @@ public class RendezVousRestController {
     @Autowired
     private IRendezVousServices rendezVousServices;
 
-    @PostMapping("addRendezVous/{idDispo}/{idUser}")
-    public RendezVous addRendezVous(@RequestBody  RendezVous rendezVous,@PathVariable Long idDispo,@PathVariable Long idUser){
-        return rendezVousServices.associateRendezVousToDispo(rendezVous,idDispo,idUser);
+    @PostMapping("addRendezVous/{idDispo}/{idUser}/{idCrise}")
+    public RendezVous addRendezVous(@RequestBody  RendezVous rendezVous,@PathVariable Long idDispo,@PathVariable Long idUser,@PathVariable Long idCrise){
+        return rendezVousServices.associateRendezVousToDispo(rendezVous,idDispo,idUser,idCrise);
     }
 
     @PutMapping("updateRendezVous/{idRdv}")
@@ -35,5 +36,36 @@ public class RendezVousRestController {
     public List<RendezVous> retrieveAllRendezVous() {
 
         return rendezVousServices.findAll();
+    }
+    @GetMapping("getRDVSpec/{idSpec}")
+    public List<RendezVousDTO> getRDVSpec(@PathVariable  Long idSpec) {
+        return rendezVousServices.getRDVSpec(idSpec);
+    }
+
+    @GetMapping("getALLRDVSpec/{idSpec}")
+    public List<RendezVousDTO> getALLRDVSpec(@PathVariable  Long idSpec) {
+        return rendezVousServices.getALLRDVSpec(idSpec);
+    }
+
+    @PutMapping("statValid/{idRDV}")
+    public RendezVousDTO updateRDVStatusToValid(@PathVariable Long idRDV){
+
+        return rendezVousServices.updateRDVStatusToValid(idRDV);
+    }
+
+    @PutMapping("statANNULE/{idRDV}")
+    public RendezVousDTO updateRDVStatusToANNULE(@PathVariable Long idRDV){
+
+        return rendezVousServices.updateRDVStatusToANNULE(idRDV);
+    }
+
+    @GetMapping("getALLRDVAG/{idUser}")
+    public List<RendezVousDTO> getALLRDVAG(@PathVariable  Long idUser) {
+        return rendezVousServices.getALLRDVAG(idUser);
+    }
+
+    @GetMapping("getVALIDRDVAG/{idUser}")
+    public List<RendezVousDTO> getVALIDRDVAG(@PathVariable  Long idUser) {
+        return rendezVousServices.getVALIDRDVAG(idUser);
     }
 }

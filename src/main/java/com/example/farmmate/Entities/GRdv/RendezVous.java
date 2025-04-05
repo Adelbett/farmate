@@ -1,6 +1,9 @@
 package com.example.farmmate.Entities.GRdv;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -16,6 +19,10 @@ import java.time.LocalTime;
 @NoArgsConstructor
 @ToString
 @FieldDefaults(level = AccessLevel.PRIVATE)
+@JsonIdentityInfo(
+        generator = ObjectIdGenerators.PropertyGenerator.class,
+        property = "idRdv"
+)
 public class RendezVous implements Serializable {
 
     @Id
@@ -31,11 +38,12 @@ public class RendezVous implements Serializable {
     StatusRdv statusrdv;
 
     @ManyToOne
-    @JsonBackReference  // Ajout de cette annotation pour ignorer la sérialisation côté RendezVous
+
 
     Disponibilite disponibilite;
 
     @OneToOne
+
     CriseAgricole criseAgricole;
 
 }
