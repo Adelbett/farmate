@@ -32,19 +32,35 @@ public class ProduitService implements IproduitService {
         User user = userRep.findById(idUser).orElse(null);
         Agriculteur agriculteur = (Agriculteur) user;
         produit.setAgriculteur(agriculteur);
+
         return produitrep.save(produit);
 
     }
 
     @Override
-    public Produit updateProduit(Produit produit) {
-        return produitrep.save(produit);
+    public Produit updateProduit( Produit produit ,Long idProduit) {
+
+        Produit existingProduit = produitrep.findById(idProduit).orElseThrow(() -> new RuntimeException("Produit non trouvé"));
+
+        existingProduit.setNomProduit(produit.getNomProduit());
+        existingProduit.setPrixProduit(produit.getPrixProduit());
+        existingProduit.setStockProduit(produit.getStockProduit());
+        existingProduit.setDateFa(produit.getDateFa());
+        existingProduit.setDateExp(produit.getDateExp());
+        existingProduit.setCategorieProduit(produit.getCategorieProduit());
+        existingProduit.setDescription(produit.getDescription());
+        existingProduit.setImageProduit(produit.getImageProduit());
+
+        return produitrep.save(existingProduit);
     }
 
 
 
     @Override
     public Produit retriveProduit(Long idProduit) {
+        if (idProduit == null) {
+            throw new IllegalArgumentException("L'ID du produit ne peut pas être nul");
+        }
         return produitrep.findById(idProduit).orElse(null);
     }
 

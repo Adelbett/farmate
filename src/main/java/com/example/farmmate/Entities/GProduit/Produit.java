@@ -2,11 +2,14 @@ package com.example.farmmate.Entities.GProduit;
 import com.example.farmmate.Entities.Guser.Agriculteur;
 import com.example.farmmate.Entities.Guser.User;
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.sql.Date;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -29,13 +32,11 @@ public class Produit {
     private StatusProduit statusProduit;
     @Enumerated(EnumType.STRING)
     private CategorieProduit categorieProduit;
-    @JoinColumn(name = "id_panier") // Nom de la colonne de la clé étrangère
-    private  int quantitePanier ;
+    private String description ;
 
-
-    @ManyToOne
-    @JsonBackReference
-     Panier panier;
+    @JsonIgnore
+    @OneToMany(mappedBy = "produit" ,cascade = CascadeType.ALL)
+    Set<PanierProduit> panierProduits;
      @ManyToOne
      Agriculteur agriculteur ;
 

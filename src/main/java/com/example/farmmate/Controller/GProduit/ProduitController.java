@@ -25,17 +25,17 @@ public class ProduitController {
     public Produit addProduit(@RequestBody Produit produit,@PathVariable Long idUser) {
         return produitService.addProduit(produit, idUser);
     }
-    @PutMapping("updateProduit")
+    @PutMapping("updateProduit/{idProduit}")
 
-    public Produit updateProduit(@RequestBody Produit produit) {
-        return produitService.updateProduit(produit);
+    public Produit updateProduit(@RequestBody Produit produit , @PathVariable Long idProduit) {
+        return produitService.updateProduit(produit,idProduit);
     }
     @GetMapping("get/{idProduit}")
-    public Produit retriveProduit(Long idProduit) {
+    public Produit retriveProduit(@PathVariable Long idProduit) {
         return produitService.retriveProduit(idProduit);
     }
     @DeleteMapping("delete/{idProduit}")
-    public void deletePiste(Long idProduit) {
+    public void deletePiste(@PathVariable Long idProduit) {
         produitService.deletePiste(idProduit);
     }
     @GetMapping("Diplayproduit")

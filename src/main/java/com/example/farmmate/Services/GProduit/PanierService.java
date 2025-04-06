@@ -1,8 +1,10 @@
 package com.example.farmmate.Services.GProduit;
 
 import com.example.farmmate.Entities.GProduit.Panier;
+import com.example.farmmate.Entities.GProduit.PanierProduit;
 import com.example.farmmate.Entities.GProduit.Produit;
 import com.example.farmmate.Entities.Guser.User;
+import com.example.farmmate.Repositories.GProduit.PanierProduitRep;
 import com.example.farmmate.Repositories.GProduit.PanierRep;
 import com.example.farmmate.Repositories.GProduit.ProduitRep;
 import com.example.farmmate.Repositories.Guser.UserRep;
@@ -27,6 +29,7 @@ public class PanierService implements IpanierService{
     PanierRep panierRep;
     ProduitRep produitrep ;
     UserRep userRep ;
+    PanierProduitRep panierProduitRep ;
 
 
 
@@ -56,25 +59,35 @@ public class PanierService implements IpanierService{
             // Si aucun panier n'existe, en créer un nouveau
             panier = new Panier();
             panier.setUserId(idUsersession);
-            panier.setProduits(new HashSet<>()); // Initialisation de la liste des produits
             panier.setDateCreation(Date.valueOf(LocalDate.now()));
-            produit.setQuantitePanier(quantitePanier);// Date actuelle
-            panier = panierRep.save(panier);  // Sauvegarder d'abord le panier pour qu'il soit persisté
+            panier = panierRep.save(panier);  // Sauvegarder d'abord le panier
         }
 
-        // Associer le produit au panier
-        produit.setPanier(panier);
-        panier.getProduits().add(produit);
+        // Vérifier si le produit est déjà dans le panier
+        boolean produitDejaDansPanier = panier.getPanierProduits().stream()
+                .anyMatch(pp -> pp.getProduit().getIdProduit().equals(produit.getIdProduit()));
+
+        if (produitDejaDansPanier) {
+            throw new IllegalArgumentException("Ce produit est déjà présent dans votre panier.");
+        }
+
+        // Créer un nouvel objet PanierProduit pour la jointure avec la quantité
+        PanierProduit panierProduit = new PanierProduit();
+        panierProduit.setPanier(panier);
+        panierProduit.setProduit(produit);
+        panierProduit.setQuantite(quantitePanier);
 
         // Réduire le stock du produit en fonction de la quantité ajoutée au panier
         produit.setStockProduit(produit.getStockProduit() - quantitePanier);
-        produit.setQuantitePanier(quantitePanier + produit.getQuantitePanier());
 
-        // Sauvegarder le produit après mise à jour du stock
-        produitrep.save(produit);  // Sauvegarder le produit avec la référence au panier
+        // Sauvegarder le panierProduit (ajout dans la table de jointure)
+        panierProduitRep.save(panierProduit);
+
+        // Sauvegarder le produit avec le stock mis à jour
+        produitrep.save(produit);
 
         // Sauvegarder le panier
-        return panierRep.save(panier);  // Sauvegarder le panier
+        return panierRep.save(panier);
     }
 
 
@@ -110,15 +123,19 @@ public class PanierService implements IpanierService{
         // Initialiser la somme totale
         long prixTotal = 0;
 
-        // Parcourir les produits du panier
-        for (Produit produit : panier.getProduits()) {
+        // Parcourir les produits du panier (en utilisant la table de jointure PanierProduit)
+        for (PanierProduit panierProduit : panier.getPanierProduits()) {
+            Produit produit = panierProduit.getProduit(); // Récupérer le produit
+            int quantite = panierProduit.getQuantite(); // Quantité spécifique pour ce produit dans le panier
+
             // Calculer le prix du produit (quantité * prix unitaire)
-            long prixProduit = produit.getPrixProduit() * produit.getQuantitePanier();
+            long prixProduit = produit.getPrixProduit() * quantite;
+
             // Ajouter le prix du produit à la somme totale
             prixTotal += prixProduit;
         }
 
-        return prixTotal;    }
+        return prixTotal;   }
 
 
     @Override
@@ -136,21 +153,19 @@ public class PanierService implements IpanierService{
         }
 
         // Vérifier si le produit est dans le panier
+        PanierProduit panierProduitASupprimer = null;
         boolean produitTrouve = false;
-        for (Produit p : panier.getProduits()) {
-            if (p.getIdProduit().equals(idproduit)) {
-                // Si le produit est trouvé, supprimer de la collection sans toucher la table Produit
-                panier.getProduits().remove(p);
+
+        // Parcourir les produits dans la table de jointure pour trouver celui à supprimer
+        for (PanierProduit panierProduit : panier.getPanierProduits()) {
+            if (panierProduit.getProduit().getIdProduit().equals(idproduit)) {
+                panierProduitASupprimer = panierProduit;
                 produitTrouve = true;
 
                 // Restaurer le stock du produit
-                produit.setStockProduit(produit.getStockProduit() + p.getQuantitePanier());
+                produit.setStockProduit(produit.getStockProduit() + panierProduit.getQuantite());
+                produitrep.save(produit); // Sauvegarder la mise à jour du stock
 
-                // Supprimer la référence au panier dans le produit
-                produit.setPanier(null);  // Suppression de l'association avec le panier
-
-                // Sauvegarder les modifications du produit
-                produitrep.save(produit);
                 break;
             }
         }
@@ -159,28 +174,94 @@ public class PanierService implements IpanierService{
             throw new RuntimeException("Le produit n'est pas dans le panier.");
         }
 
+        // Supprimer l'entrée de la table de jointure (PanierProduit)
+        panier.getPanierProduits().remove(panierProduitASupprimer);
+        panierProduitRep.delete(panierProduitASupprimer);
+
         // Vérifier si le panier est vide après la suppression du produit
-        if (panier.getProduits().isEmpty()) {
+        if (panier.getPanierProduits().isEmpty()) {
             // Si le panier est vide, supprimer le panier
             panierRep.delete(panier);
             return null; // Retourne null, car le panier a été supprimé
         }
 
-        // Sauvegarder le panier après suppression du produit
+        // Sauvegarder les modifications du panier
         return panierRep.save(panier);
 }
 
     @Override
     public List<Produit> getProduitsDuPanier(Long idUsersession) {
-        System.out.println("ID utilisateur reçu: " + idUsersession);
         // Récupérer le panier de l'utilisateur
         Panier panier = panierRep.findByUserId(idUsersession);
         if (panier == null) {
             throw new RuntimeException("Panier non trouvé pour l'utilisateur ID: " + idUsersession);
         }
 
+        // Créer une liste de produits vide
+        List<Produit> produitsDuPanier = new ArrayList<>();
+
+        // Parcourir les éléments de la table de jointure pour récupérer les produits associés
+        for (PanierProduit panierProduit : panier.getPanierProduits()) {
+            produitsDuPanier.add(panierProduit.getProduit()); // Ajouter le produit à la liste
+        }
+
         // Retourner la liste des produits du panier
-        return new ArrayList<>(panier.getProduits());
+        return produitsDuPanier;
     }
-    }
+
+    @Override
+    public Panier modifierQuantitePanier(Long idUsersession, Long idproduit, int nouvelleQuantite) {
+        // Récupérer le produit
+        Produit produit = produitrep.findById(idproduit).orElse(null);
+        if (produit == null) {
+            throw new RuntimeException("Produit non trouvé pour l'ID: " + idproduit);
+        }
+
+        // Vérifier que la quantité est entre 10 et 500 kg
+        if (nouvelleQuantite < 10 || nouvelleQuantite > 500) {
+            throw new IllegalArgumentException("La quantité doit être comprise entre 10 et 500 kg.");
+        }
+
+        // Vérifier que la quantité demandée ne dépasse pas le stock disponible
+        if (nouvelleQuantite > produit.getStockProduit()) {
+            throw new IllegalArgumentException("La quantité demandée dépasse le stock disponible.");
+        }
+
+        // Récupérer le panier existant pour cet utilisateur
+        Panier panier = panierRep.findByUserId(idUsersession);
+        if (panier == null) {
+            throw new RuntimeException("Aucun panier trouvé pour l'utilisateur ID: " + idUsersession);
+        }
+
+        // Vérifier si le produit est présent dans le panier
+        PanierProduit panierProduitDansPanier = panier.getPanierProduits().stream()
+                .filter(p -> p.getProduit().getIdProduit().equals(idproduit))
+                .findFirst()
+                .orElse(null);
+
+        if (panierProduitDansPanier == null) {
+            throw new RuntimeException("Produit non trouvé dans le panier.");
+        }
+
+        // Récupérer l'ancienne quantité dans le panier
+        int ancienneQuantite = panierProduitDansPanier.getQuantite();
+
+        // Mettre à jour la quantité du produit dans le panier
+        panierProduitDansPanier.setQuantite(nouvelleQuantite);
+
+        // Mettre à jour le stock du produit
+        // Ajouter l'ancienne quantité au stock
+        produit.setStockProduit(produit.getStockProduit() + ancienneQuantite);
+
+        // Réduire le stock du produit en fonction de la nouvelle quantité
+        produit.setStockProduit(produit.getStockProduit() - nouvelleQuantite);
+
+        // Sauvegarder les modifications du produit
+        produitrep.save(produit); // Sauvegarder le produit avec la nouvelle quantité
+
+        // Sauvegarder uniquement le panier si nécessaire
+        panierRep.save(panier); // Sauvegarder le panier avec le produit mis à jour
+
+        return panier; // Retourner le panier mis à jour
+} }
 

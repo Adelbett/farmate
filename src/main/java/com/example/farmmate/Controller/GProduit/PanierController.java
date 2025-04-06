@@ -24,7 +24,16 @@ public class PanierController {
         int quantitePanier = requestBody.get("quantitePanier");
 
         return panierService.addPanier(idUsersession,idproduit,quantitePanier);
-    }@PutMapping("updatePanier")
+    }
+    @PutMapping ("modifierQuantitePanier/{idUsersession}/{idproduit}")
+
+    public Panier modifierQuantitePanier(@PathVariable Long idUsersession, @PathVariable Long idproduit, @RequestBody Map<String, Integer> requestBody) {
+        int nouvelleQuantite = requestBody.get("quantitePanier");
+        return panierService.modifierQuantitePanier(idUsersession,idproduit, nouvelleQuantite);
+
+    }
+
+    @PutMapping("updatePanier")
 
 
     public Panier updatePanier(@RequestBody Panier panier) {

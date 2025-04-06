@@ -6,6 +6,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.sql.Date;
+import java.util.HashSet;
 import java.util.Set;
 
 @Getter
@@ -20,9 +21,11 @@ public class Panier {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idPanier ;
     private Date dateCreation ;
-    @OneToMany(mappedBy = "panier", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+
+    // Relation many-to-many via table de jointure PanierProduit
+    @OneToMany(mappedBy = "panier", cascade = CascadeType.ALL)
     @JsonManagedReference
-    Set<Produit>produits;
+    private Set<PanierProduit> panierProduits = new HashSet<>();
     long userId;
 
 

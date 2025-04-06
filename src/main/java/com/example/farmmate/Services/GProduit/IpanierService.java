@@ -14,4 +14,6 @@ public interface IpanierService {
     public long  calculerTotalPanier(Long idPanier ) ;
     public Panier supprimerProduitDuPanier(Long idUsersession, Long idproduit);
     public List<Produit> getProduitsDuPanier(Long idUsersession);
+    public Panier modifierQuantitePanier(Long idUsersession, Long idproduit, int nouvelleQuantite) ;
+
 }
