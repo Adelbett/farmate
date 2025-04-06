@@ -1,6 +1,7 @@
 package com.example.farmmate.Controller.GSpecController;
 
 import com.example.farmmate.Entities.GRdv.Rapport;
+import com.example.farmmate.Entities.GRdv.RapportDTO;
 import com.example.farmmate.Services.ServicesGSpecialistes.IRapportServices;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,13 +12,14 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("rapport")
+@CrossOrigin("*")
 public class RapportRestController {
     @Autowired
     private IRapportServices rapportServices;
 
-    @PostMapping("addRapport")
-    public Rapport addRapport(@RequestBody Rapport rapport){
-        return rapportServices.addRapport(rapport);
+    @PostMapping("addRapport/{idCrise}")
+    public Rapport addRapport(@RequestBody Rapport rapport,@PathVariable Long idCrise){
+        return rapportServices.addRapport(rapport,idCrise);
     }
 
     @PutMapping("updateRapport")
@@ -34,5 +36,10 @@ public class RapportRestController {
     public List<Rapport> retrieveAllRapport() {
 
         return rapportServices.findAll();
+    }
+
+    @GetMapping("getRapportByCrisis/{idCrisis}")
+    public RapportDTO getRapportByCrisis(@PathVariable Long idCrisis){
+        return rapportServices.getRapportByCrisis(idCrisis);
     }
 }

@@ -26,9 +26,9 @@ public class CriseAgricoleRestController {
         return criseAgricoleServices.addCrise(criseAgricole,userId);
     }
 
-    @PutMapping("updateCriseAgricole")
-    public  CriseAgricole updateCriseAgricole(@RequestBody  CriseAgricole criseAgricole){
-        return criseAgricoleServices.updateCrise(criseAgricole);
+    @PutMapping("updateCriseAgricole/{idCrise}")
+    public CriseAgricole updateCrise(@RequestBody CriseAgricole criseDetails,@PathVariable Long idCrise){
+        return criseAgricoleServices.updateCrise(idCrise,criseDetails);
     }
 
     @GetMapping("get/{numCriseAgricole}")
@@ -51,5 +51,13 @@ public class CriseAgricoleRestController {
     public List<CriseAgricoleDTO> CriseByUserID(@PathVariable Long userId){
         return criseAgricoleServices.CriseByUserID(userId);
     }
+@DeleteMapping ("deletecrisis/{idCrisis}")
+public void deleteCrise(@PathVariable Long idCrisis){
+        criseAgricoleServices.deleteCrise(idCrisis);
+}
 
+@GetMapping ("viewCrisisSpec/{idRDV}")
+public CriseAgricoleDTO viewCrisisSpec(@PathVariable Long idRDV){
+        return criseAgricoleServices.viewCrisisSpec(idRDV);
+}
 }

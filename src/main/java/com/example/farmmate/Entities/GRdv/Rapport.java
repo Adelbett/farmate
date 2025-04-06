@@ -19,10 +19,17 @@ public class Rapport  implements Serializable {
     long IdRapport  ;
 
 String descrptionRapport ;
+    @Enumerated(EnumType.STRING)
+    NiveauGravite niveauGravite;
 
+    boolean suiviNecessaire;
+    String urlFicheTechnique;
 @OneToOne(mappedBy = "rapport")
     CriseAgricole criseagricole;
     long specId;
 
 
+    public Boolean getSuiviNecessaire() {
+        return this.suiviNecessaire;
+    }
 }

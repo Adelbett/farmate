@@ -9,7 +9,7 @@ import java.util.List;
 public interface ICriseAgricoleServices {
 
     CriseAgricole addCrise(CriseAgricole crise,Long userId);
-    CriseAgricole updateCrise(CriseAgricole crise);
+    public CriseAgricole updateCrise(Long id, CriseAgricole criseDetails);
     CriseAgricole findCrise(Long numCrise);
     void deleteCrise(Long numCrise);
     List<CriseAgricole> findAll();
@@ -17,5 +17,5 @@ public interface ICriseAgricoleServices {
     List<Specialist> SpecialistBySpecialite(CriseAgricole crise);
 List<CriseAgricoleDTO> CriseByUserID(Long userID);
 
-
+CriseAgricoleDTO viewCrisisSpec(Long idRDV);
 }
