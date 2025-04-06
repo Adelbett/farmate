@@ -24,8 +24,8 @@ public class RendezVousRestController {
     }
 
     @PutMapping("updateRendezVous/{idRdv}")
-    public RendezVous updateRendezVous(@PathVariable Long idRdv,@RequestBody RendezVous rendezVous){
-        return rendezVousServices.updateRendezVous(idRdv,rendezVous);
+    public RendezVousDTO updateRendezVous(@PathVariable Long idRdv,@RequestBody RendezVousDTO newRdvDTO){
+        return rendezVousServices.updateRendezVous(idRdv,newRdvDTO);
     }
 
     @GetMapping("get/{numRendezVous}")

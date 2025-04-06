@@ -16,7 +16,7 @@ import java.io.Serializable;
 public class Rapport  implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    long IdRapport  ;
+    long idRapport  ;
 
 String descrptionRapport ;
     @Enumerated(EnumType.STRING)
@@ -24,7 +24,10 @@ String descrptionRapport ;
 
     boolean suiviNecessaire;
     String urlFicheTechnique;
-@OneToOne(mappedBy = "rapport")
+    String imageRapport;
+
+@OneToOne
+
     CriseAgricole criseagricole;
     long specId;
 

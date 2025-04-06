@@ -22,9 +22,9 @@ public class RapportRestController {
         return rapportServices.addRapport(rapport,idCrise);
     }
 
-    @PutMapping("updateRapport")
-    public Rapport updateRapport(@RequestBody Rapport rapport){
-        return rapportServices.updateRapport(rapport);
+    @PutMapping("updateRapport/{idRapport}")
+    public Rapport updateRapport(@PathVariable Long idRapport, @RequestBody Rapport updatedRapport){
+        return rapportServices.updateRapport(idRapport,updatedRapport);
     }
 
     @GetMapping("get/{numRapport}")
@@ -41,5 +41,10 @@ public class RapportRestController {
     @GetMapping("getRapportByCrisis/{idCrisis}")
     public RapportDTO getRapportByCrisis(@PathVariable Long idCrisis){
         return rapportServices.getRapportByCrisis(idCrisis);
+    }
+
+    @GetMapping("RapportPerUser/{idCrisis}/{idUser}")
+    public RapportDTO getRapportByCrisisAndIdUser(@PathVariable Long idCrisis, @PathVariable Long idUser){
+        return rapportServices.getRapportByCrisisAndIdUser(idCrisis,idUser);
     }
 }

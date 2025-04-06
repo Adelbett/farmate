@@ -20,5 +20,5 @@ public class CriseAgricoleDTO {
     private float humidite;
     private Float estimationRisque;
     private Long rendezvousId; // Si tu veux juste l'id du rendez-vous
-    private Long rapportId; // Si tu veux juste l'id du rapport
+    private Rapport rapport; // Si tu veux juste l'id du rapport
 }

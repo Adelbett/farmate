@@ -5,9 +5,12 @@ import com.example.farmmate.Entities.Guser.Specialist;
 import com.example.farmmate.Entities.Guser.TypeSpecialiste;
 import com.example.farmmate.Entities.Guser.User;
 import com.example.farmmate.Repositories.RepoGSpescialistes.ICriseAgricoleRepository;
+import com.example.farmmate.Repositories.RepoGSpescialistes.IRapportRepository;
 import com.example.farmmate.Repositories.RepoGSpescialistes.IRendezVousRepository;
 import com.example.farmmate.Repositories.RepoGSpescialistes.IUserRepo;
 import com.example.farmmate.Services.ServicesGSpecialistes.ICriseAgricoleServices;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -24,7 +27,7 @@ public class CriseAgricoleServices implements ICriseAgricoleServices {
     private ICriseAgricoleRepository criseAgricoleRepository;
     private IUserRepo userRepo;
     private IRendezVousRepository rendezVousRepository;
-
+private IRapportRepository rapportRepository;
     @Override
     public CriseAgricole addCrise(CriseAgricole crise,Long userId) {
 
@@ -33,24 +36,61 @@ public class CriseAgricoleServices implements ICriseAgricoleServices {
     }
 
     @Override
-    public CriseAgricole updateCrise(Long id, CriseAgricole criseDetails) {
+    public CriseAgricoleDTO updateCrise(Long id, CriseAgricoleDTO criseDetailsDTO) {
+        // Find the CriseAgricole by id
         Optional<CriseAgricole> optionalCrise = criseAgricoleRepository.findById(id);
 
         if (optionalCrise.isPresent()) {
             CriseAgricole existingCrise = optionalCrise.get();
 
-            existingCrise.setCulture(criseDetails.getCulture());
-            existingCrise.setSuperficie(criseDetails.getSuperficie());
-            existingCrise.setLocalisation(criseDetails.getLocalisation());
-            existingCrise.setImage(criseDetails.getImage());
-            existingCrise.setTemperature(criseDetails.getTemperature());
-            existingCrise.setHumidite(criseDetails.getHumidite());
+            // Check if the CriseAgricoleDTO contains valid data and update the fields of existingCrise
+            if (criseDetailsDTO.getCulture() != null) {
+                existingCrise.setCulture(criseDetailsDTO.getCulture());
+            }
+            if (criseDetailsDTO.getSuperficie() != 0) {
+                existingCrise.setSuperficie(criseDetailsDTO.getSuperficie());
+            }
+            if (criseDetailsDTO.getLocalisation() != null) {
+                existingCrise.setLocalisation(criseDetailsDTO.getLocalisation());
+            }
+            if (criseDetailsDTO.getImage() != null) {
+                existingCrise.setImage(criseDetailsDTO.getImage());
+            }
+            if (criseDetailsDTO.getTemperature() != 0) {
+                existingCrise.setTemperature(criseDetailsDTO.getTemperature());
+            }
+            if (criseDetailsDTO.getHumidite() != 0) {
+                existingCrise.setHumidite(criseDetailsDTO.getHumidite());
+            }
 
-            return criseAgricoleRepository.save(existingCrise);
+            // Save the updated CriseAgricole
+            CriseAgricole updatedCrise = criseAgricoleRepository.save(existingCrise);
+
+            // Handle null checks for rendezvous to avoid NullPointerException
+            Long rendezvousId = null;
+            if (updatedCrise.getRendezvous() != null && updatedCrise.getRendezvous() != null) {
+                rendezvousId = updatedCrise.getRendezvous().getIdRdv();
+            }
+
+            // Return CriseAgricoleDTO with the updated values
+            return new CriseAgricoleDTO(
+                    updatedCrise.getIdCrise(),
+                    updatedCrise.getUserId(),
+                    updatedCrise.getCulture(),
+                    updatedCrise.getSuperficie(),
+                    updatedCrise.getLocalisation(),
+                    updatedCrise.getImage(),
+                    updatedCrise.getTemperature(),
+                    updatedCrise.getHumidite(),
+                    updatedCrise.getEstimationRisque(),
+                    rendezvousId,
+                    updatedCrise.getRapport()
+            );
         } else {
-            return null; // ou tu peux retourner une Crise vide, ou lever une exception simple
+            return null; // Optionally, throw a custom exception or return an empty DTO
         }
     }
+
 
 
 
@@ -60,14 +100,52 @@ public class CriseAgricoleServices implements ICriseAgricoleServices {
     }
 
     @Override
+
+
     public void deleteCrise(Long numCrise) {
-    criseAgricoleRepository.deleteById(numCrise);
+        CriseAgricole criseAgricole = criseAgricoleRepository.findById(numCrise)
+                .orElseThrow(() -> new EntityNotFoundException("CriseAgricole non trouvée avec l'ID : " + numCrise));
+
+        // Supprimer la crise et toutes ses entités associées
+        if (criseAgricole.getRendezvous() != null) {
+            rendezVousRepository.delete(criseAgricole.getRendezvous());
+        }
+        if (criseAgricole.getRapport() != null) {
+            rapportRepository.delete(criseAgricole.getRapport());
+        }
+
+        criseAgricoleRepository.delete(criseAgricole);  // Supprimer la crise elle-même
     }
 
     @Override
-    public List<CriseAgricole> findAll() {
-        return criseAgricoleRepository.findAll();
+    public List<CriseAgricoleDTO> findAll() {
+        // Récupérer toutes les crises agricoles depuis le repository
+        List<CriseAgricole> crises = criseAgricoleRepository.findAll();
+
+        // Convertir chaque CriseAgricole en CriseAgricoleDTO
+        List<CriseAgricoleDTO> criseDTOs = crises.stream().map(crise -> {
+            // Récupérer le rapport de la crise agricole
+            Rapport rapport = crise.getRapport();
+
+            // Créer un CriseAgricoleDTO avec les valeurs de l'entité CriseAgricole
+            return new CriseAgricoleDTO(
+                    crise.getIdCrise(),
+                    crise.getUserId(),
+                    crise.getCulture(),
+                    crise.getSuperficie(),
+                    crise.getLocalisation(),
+                    crise.getImage(),
+                    crise.getTemperature(),
+                    crise.getHumidite(),
+                    crise.getEstimationRisque(),
+                    crise.getRendezvous() != null ? crise.getRendezvous().getIdRdv() : null, // Si rendezvous existe
+                    rapport // Ajouter le rapport
+            );
+        }).collect(Collectors.toList());
+
+        return criseDTOs;
     }
+
 
     @Override
     public List<Specialist> SpecialistBySpecialite(CriseAgricole crise) {
@@ -105,7 +183,7 @@ public class CriseAgricoleServices implements ICriseAgricoleServices {
                         crisis.getHumidite(),
                         crisis.getEstimationRisque(),
                         crisis.getRendezvous() != null ? crisis.getRendezvous().getIdRdv() : null, // Si tu veux l'id du RDV
-                        crisis.getRapport() != null ? crisis.getRapport().getIdRapport() : null // Si tu veux l'id du Rapport
+                        crisis.getRapport() != null ? crisis.getRapport() : null // Si tu veux l'id du Rapport
                 );
                 ListRes.add(criseDTO);
             }

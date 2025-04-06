@@ -60,7 +60,7 @@ rendezVous.setCriseAgricole(criseAgricole);
     }
 
     @Override
-    public RendezVous updateRendezVous(Long idRdv, RendezVous newRdv) {
+    public RendezVousDTO updateRendezVous(Long idRdv, RendezVousDTO newRdvDTO) {
         // Vérifier si le rendez-vous existe avec l'ID donné
         RendezVous existingRdv = rendezVousRepository.findById(idRdv)
                 .orElseThrow(() -> new RuntimeException("Rendez-vous non trouvé avec l'ID : " + idRdv));
@@ -70,13 +70,13 @@ rendezVous.setCriseAgricole(criseAgricole);
 
         // Si le statut actuel est VALIDE, on met automatiquement EN_COURS
         if (existingRdv.getStatusrdv() == StatusRdv.VALIDE) {
-            newRdv.setStatusrdv(StatusRdv.EN_COURS);
+            newRdvDTO.setStatusrdv(StatusRdv.EN_COURS);
         }
 
         // Vérifier la date et heure du RDV
-        if (newRdv.getDateRdv() != null && newRdv.getHeureRdv() != null) {
-            JourSemaine jourRdv = JourSemaine.fromDayOfWeek(newRdv.getDateRdv().getDayOfWeek());
-            LocalTime heureRdv = newRdv.getHeureRdv();
+        if (newRdvDTO.getDateRdv() != null && newRdvDTO.getHeureRdv() != null) {
+            JourSemaine jourRdv = JourSemaine.fromDayOfWeek(newRdvDTO.getDateRdv().getDayOfWeek());
+            LocalTime heureRdv = newRdvDTO.getHeureRdv();
 
             // Vérifier s’il existe une dispo compatible
             boolean dispoCompatible = listDispo.stream().anyMatch(dispo ->
@@ -89,26 +89,28 @@ rendezVous.setCriseAgricole(criseAgricole);
                 throw new RuntimeException("Aucune disponibilité du spécialiste ne correspond à la date/heure du rendez-vous.");
             }
 
-            existingRdv.setDateRdv(newRdv.getDateRdv());
-            existingRdv.setHeureRdv(newRdv.getHeureRdv());
-        } else if (newRdv.getDateRdv() != null) {
-            existingRdv.setDateRdv(newRdv.getDateRdv());
-        } else if (newRdv.getHeureRdv() != null) {
-            existingRdv.setHeureRdv(newRdv.getHeureRdv());
+            existingRdv.setDateRdv(newRdvDTO.getDateRdv());
+            existingRdv.setHeureRdv(newRdvDTO.getHeureRdv());
+        } else if (newRdvDTO.getDateRdv() != null) {
+            existingRdv.setDateRdv(newRdvDTO.getDateRdv());
+        } else if (newRdvDTO.getHeureRdv() != null) {
+            existingRdv.setHeureRdv(newRdvDTO.getHeureRdv());
         }
 
         // Mettre à jour le statut si fourni
-        if (newRdv.getStatusrdv() != null) {
-            existingRdv.setStatusrdv(newRdv.getStatusrdv());
+        if (newRdvDTO.getStatusrdv() != null) {
+            existingRdv.setStatusrdv(StatusRdv.EN_COURS);
         }
 
-        // Mettre à jour la disponibilité si elle est fournie
-        if (newRdv.getDisponibilite() != null) {
-            existingRdv.setDisponibilite(newRdv.getDisponibilite());
-        }
 
-        return rendezVousRepository.save(existingRdv);
+
+        // Save the updated entity
+        RendezVous updatedRdv = rendezVousRepository.save(existingRdv);
+
+        // Convert the updated entity to RendezVousDTO and return
+        return new RendezVousDTO(updatedRdv);
     }
+
 
 
 

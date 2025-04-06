@@ -3,6 +3,7 @@ package com.example.farmmate.Controller.GSpecController;
 
 import com.example.farmmate.Entities.GRdv.CriseAgricole;
 import com.example.farmmate.Entities.GRdv.CriseAgricoleDTO;
+import com.example.farmmate.Entities.GRdv.RapportDTO;
 import com.example.farmmate.Entities.Guser.Specialist;
 import com.example.farmmate.Services.ServicesGSpecialistes.ICriseAgricoleServices;
 import lombok.AllArgsConstructor;
@@ -27,8 +28,8 @@ public class CriseAgricoleRestController {
     }
 
     @PutMapping("updateCriseAgricole/{idCrise}")
-    public CriseAgricole updateCrise(@RequestBody CriseAgricole criseDetails,@PathVariable Long idCrise){
-        return criseAgricoleServices.updateCrise(idCrise,criseDetails);
+    public CriseAgricoleDTO updateCrise(@PathVariable Long idCrise, @RequestBody CriseAgricoleDTO criseDetailsDTO) {
+        return criseAgricoleServices.updateCrise(idCrise,criseDetailsDTO);
     }
 
     @GetMapping("get/{numCriseAgricole}")
@@ -37,7 +38,7 @@ public class CriseAgricoleRestController {
     }
 
     @GetMapping("getallCrise")
-    public List< CriseAgricole> retrieveAllCriseAgricole() {
+    public List< CriseAgricoleDTO> retrieveAllCriseAgricole() {
 
         return criseAgricoleServices.findAll();
     }
@@ -60,4 +61,6 @@ public void deleteCrise(@PathVariable Long idCrisis){
 public CriseAgricoleDTO viewCrisisSpec(@PathVariable Long idRDV){
         return criseAgricoleServices.viewCrisisSpec(idRDV);
 }
+
+
 }

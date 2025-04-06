@@ -1,5 +1,6 @@
 package com.example.farmmate.Entities.GRdv;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIdentityInfo;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.fasterxml.jackson.annotation.ObjectIdGenerators;
@@ -42,10 +43,16 @@ Float temperature;
 Float humidite;
 
 Float estimationRisque; //pour des previsions , si risque elevé prise de rdv auto ou prop directe
-    @OneToOne(mappedBy = "criseAgricole")
+
+
+
+
+    @OneToOne(mappedBy = "criseAgricole", cascade = CascadeType.ALL, orphanRemoval = true)
 
     RendezVous rendezvous;
 
-    @OneToOne
+
+    @OneToOne(mappedBy = "criseagricole", cascade = CascadeType.ALL, orphanRemoval = true)
+ // Gère la sérialisation de la relation
     Rapport rapport;
 }

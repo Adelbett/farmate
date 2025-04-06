@@ -9,7 +9,7 @@ import java.util.List;
 
 public interface IRendezVousServices {
     RendezVous associateRendezVousToDispo(RendezVous rendezVous,  Long idDisponibilite,Long idUser,Long criseId);
-    RendezVous updateRendezVous(Long idRdv, RendezVous newRdv);
+     RendezVousDTO updateRendezVous(Long idRdv, RendezVousDTO newRdvDTO);
     RendezVous findRendezVous(Long numRendezVous);
     void deleteRendezVous(Long numRendezVous);
     List<RendezVous> findAll();
