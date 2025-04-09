@@ -36,58 +36,41 @@ private IRapportRepository rapportRepository;
     }
 
     @Override
-    public CriseAgricoleDTO updateCrise(Long id, CriseAgricoleDTO criseDetailsDTO) {
-        // Find the CriseAgricole by id
+    public CriseAgricole updateCrise(Long id, CriseAgricole criseDetails) {
         Optional<CriseAgricole> optionalCrise = criseAgricoleRepository.findById(id);
 
         if (optionalCrise.isPresent()) {
             CriseAgricole existingCrise = optionalCrise.get();
 
-            // Check if the CriseAgricoleDTO contains valid data and update the fields of existingCrise
-            if (criseDetailsDTO.getCulture() != null) {
-                existingCrise.setCulture(criseDetailsDTO.getCulture());
+            // Mise à jour conditionnelle des champs
+            if (criseDetails.getCulture() != null) {
+                existingCrise.setCulture(criseDetails.getCulture());
             }
-            if (criseDetailsDTO.getSuperficie() != 0) {
-                existingCrise.setSuperficie(criseDetailsDTO.getSuperficie());
+            if (criseDetails.getSuperficie() != null && criseDetails.getSuperficie() != 0) {
+                existingCrise.setSuperficie(criseDetails.getSuperficie());
             }
-            if (criseDetailsDTO.getLocalisation() != null) {
-                existingCrise.setLocalisation(criseDetailsDTO.getLocalisation());
+            if (criseDetails.getLocalisation() != null) {
+                existingCrise.setLocalisation(criseDetails.getLocalisation());
             }
-            if (criseDetailsDTO.getImage() != null) {
-                existingCrise.setImage(criseDetailsDTO.getImage());
+            if (criseDetails.getImage() != null) {
+                existingCrise.setImage(criseDetails.getImage());
             }
-            if (criseDetailsDTO.getTemperature() != 0) {
-                existingCrise.setTemperature(criseDetailsDTO.getTemperature());
+            if (criseDetails.getTemperature() != null && criseDetails.getTemperature() != 0) {
+                existingCrise.setTemperature(criseDetails.getTemperature());
             }
-            if (criseDetailsDTO.getHumidite() != 0) {
-                existingCrise.setHumidite(criseDetailsDTO.getHumidite());
-            }
-
-            // Save the updated CriseAgricole
-            CriseAgricole updatedCrise = criseAgricoleRepository.save(existingCrise);
-
-            // Handle null checks for rendezvous to avoid NullPointerException
-            Long rendezvousId = null;
-            if (updatedCrise.getRendezvous() != null && updatedCrise.getRendezvous() != null) {
-                rendezvousId = updatedCrise.getRendezvous().getIdRdv();
+            if (criseDetails.getHumidite() != null && criseDetails.getHumidite() != 0) {
+                existingCrise.setHumidite(criseDetails.getHumidite());
             }
 
-            // Return CriseAgricoleDTO with the updated values
-            return new CriseAgricoleDTO(
-                    updatedCrise.getIdCrise(),
-                    updatedCrise.getUserId(),
-                    updatedCrise.getCulture(),
-                    updatedCrise.getSuperficie(),
-                    updatedCrise.getLocalisation(),
-                    updatedCrise.getImage(),
-                    updatedCrise.getTemperature(),
-                    updatedCrise.getHumidite(),
-                    updatedCrise.getEstimationRisque(),
-                    rendezvousId,
-                    updatedCrise.getRapport()
-            );
+            // Mise à jour des autres champs si nécessaires (ex. estimationRisque)
+            if (criseDetails.getEstimationRisque() != null && criseDetails.getEstimationRisque() != 0) {
+                existingCrise.setEstimationRisque(criseDetails.getEstimationRisque());
+            }
+
+            // Enregistre l'entité mise à jour
+            return criseAgricoleRepository.save(existingCrise);
         } else {
-            return null; // Optionally, throw a custom exception or return an empty DTO
+            return null; // Ou lever une exception personnalisée
         }
     }
 
@@ -118,32 +101,8 @@ private IRapportRepository rapportRepository;
     }
 
     @Override
-    public List<CriseAgricoleDTO> findAll() {
-        // Récupérer toutes les crises agricoles depuis le repository
-        List<CriseAgricole> crises = criseAgricoleRepository.findAll();
-
-        // Convertir chaque CriseAgricole en CriseAgricoleDTO
-        List<CriseAgricoleDTO> criseDTOs = crises.stream().map(crise -> {
-            // Récupérer le rapport de la crise agricole
-            Rapport rapport = crise.getRapport();
-
-            // Créer un CriseAgricoleDTO avec les valeurs de l'entité CriseAgricole
-            return new CriseAgricoleDTO(
-                    crise.getIdCrise(),
-                    crise.getUserId(),
-                    crise.getCulture(),
-                    crise.getSuperficie(),
-                    crise.getLocalisation(),
-                    crise.getImage(),
-                    crise.getTemperature(),
-                    crise.getHumidite(),
-                    crise.getEstimationRisque(),
-                    crise.getRendezvous() != null ? crise.getRendezvous().getIdRdv() : null, // Si rendezvous existe
-                    rapport // Ajouter le rapport
-            );
-        }).collect(Collectors.toList());
-
-        return criseDTOs;
+    public List<CriseAgricole> findAll() {
+        return criseAgricoleRepository.findAll();
     }
 
 
@@ -164,62 +123,42 @@ private IRapportRepository rapportRepository;
     }
 
     @Override
-    public List<CriseAgricoleDTO> CriseByUserID(Long userID) {
-
-        List<CriseAgricole> listALLcrisis = criseAgricoleRepository.findAll();
-        List<CriseAgricoleDTO> ListRes = new ArrayList<>();
-
-        for (CriseAgricole crisis : listALLcrisis) {
-            if (crisis.getUserId() == userID) {
-                // Crée un DTO et mappe les champs
-                CriseAgricoleDTO criseDTO = new CriseAgricoleDTO(
-                        crisis.getIdCrise(),
-                        crisis.getUserId(),
-                        crisis.getCulture(),
-                        crisis.getSuperficie(),
-                        crisis.getLocalisation(),
-                        crisis.getImage(),
-                        crisis.getTemperature(),
-                        crisis.getHumidite(),
-                        crisis.getEstimationRisque(),
-                        crisis.getRendezvous() != null ? crisis.getRendezvous().getIdRdv() : null, // Si tu veux l'id du RDV
-                        crisis.getRapport() != null ? crisis.getRapport() : null // Si tu veux l'id du Rapport
-                );
-                ListRes.add(criseDTO);
-            }
-        }
-        return ListRes;
+    public List<CriseAgricole> CriseByUserID(Long userID) {
+        return criseAgricoleRepository.findAll()
+                .stream()
+                .filter(crise -> crise.getUserId() == userID)
+                .collect(Collectors.toList());
     }
 
+
     @Override
-    public CriseAgricoleDTO viewCrisisSpec(Long idRDV) {
-        // Retrieve the RendezVous by ID
+    public CriseAgricole viewCrisisSpec(Long idRDV) {
+        // Récupère le rendez-vous
         RendezVous rendezVous = rendezVousRepository.findById(idRDV).orElse(null);
 
-        // Check if RendezVous exists and has an associated CriseAgricole
         if (rendezVous != null && rendezVous.getCriseAgricole() != null) {
-            CriseAgricole crise = rendezVous.getCriseAgricole();
-
-            // Map the CriseAgricole to CriseAgricoleDTO
-            CriseAgricoleDTO criseDTO = new CriseAgricoleDTO();
-            criseDTO.setIdCrise(crise.getIdCrise());
-            criseDTO.setUserId(crise.getUserId());
-            criseDTO.setCulture(crise.getCulture());
-            criseDTO.setSuperficie(crise.getSuperficie());
-            criseDTO.setLocalisation(crise.getLocalisation());
-            criseDTO.setImage(crise.getImage());
-            criseDTO.setTemperature(crise.getTemperature());
-            criseDTO.setHumidite(crise.getHumidite());
-            criseDTO.setEstimationRisque(crise.getEstimationRisque());
-            criseDTO.setRendezvousId(rendezVous.getIdRdv()); // Add rendezvous ID to the DTO
-           // If you want to include rapport ID, add this
-
-            return criseDTO;
+            return rendezVous.getCriseAgricole();
         } else {
-            // If no associated CriseAgricole is found, return null or handle accordingly
             return null;
         }
     }
+
+
+
+
+    @Override
+    public List<Specialist> getAllSpecialists() {
+        // Récupérer tous les utilisateurs
+        List<User> users = userRepo.findAll();
+
+        // Filtrer les utilisateurs qui sont des instances de Specialist
+        return users.stream()
+                .filter(user -> user instanceof Specialist) // Garder seulement les instances de Specialist
+                .map(user -> (Specialist) user) // Convertir User en Specialist
+                .collect(Collectors.toList());
+    }
+
+
 
 
 

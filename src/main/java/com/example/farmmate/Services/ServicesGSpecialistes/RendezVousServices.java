@@ -60,25 +60,24 @@ rendezVous.setCriseAgricole(criseAgricole);
     }
 
     @Override
-    public RendezVousDTO updateRendezVous(Long idRdv, RendezVousDTO newRdvDTO) {
-        // Vérifier si le rendez-vous existe avec l'ID donné
+    public RendezVous updateRendezVous(Long idRdv, RendezVous newRdv) {
+        // Vérifie si le rendez-vous existe
         RendezVous existingRdv = rendezVousRepository.findById(idRdv)
                 .orElseThrow(() -> new RuntimeException("Rendez-vous non trouvé avec l'ID : " + idRdv));
 
         Long idUser = existingRdv.getDisponibilite().getSpecialist().getIdUser();
         List<Disponibilite> listDispo = disponibiliteServices.ListDispoByUser(idUser);
 
-        // Si le statut actuel est VALIDE, on met automatiquement EN_COURS
+        // Si le statut actuel est VALIDE, le passer automatiquement à EN_COURS
         if (existingRdv.getStatusrdv() == StatusRdv.VALIDE) {
-            newRdvDTO.setStatusrdv(StatusRdv.EN_COURS);
+            newRdv.setStatusrdv(StatusRdv.EN_COURS);
         }
 
-        // Vérifier la date et heure du RDV
-        if (newRdvDTO.getDateRdv() != null && newRdvDTO.getHeureRdv() != null) {
-            JourSemaine jourRdv = JourSemaine.fromDayOfWeek(newRdvDTO.getDateRdv().getDayOfWeek());
-            LocalTime heureRdv = newRdvDTO.getHeureRdv();
+        // Mise à jour date/heure si présents
+        if (newRdv.getDateRdv() != null && newRdv.getHeureRdv() != null) {
+            JourSemaine jourRdv = JourSemaine.fromDayOfWeek(newRdv.getDateRdv().getDayOfWeek());
+            LocalTime heureRdv = newRdv.getHeureRdv();
 
-            // Vérifier s’il existe une dispo compatible
             boolean dispoCompatible = listDispo.stream().anyMatch(dispo ->
                     dispo.getJour().equals(jourRdv) &&
                             !heureRdv.isBefore(dispo.getHeureDebut()) &&
@@ -89,27 +88,22 @@ rendezVous.setCriseAgricole(criseAgricole);
                 throw new RuntimeException("Aucune disponibilité du spécialiste ne correspond à la date/heure du rendez-vous.");
             }
 
-            existingRdv.setDateRdv(newRdvDTO.getDateRdv());
-            existingRdv.setHeureRdv(newRdvDTO.getHeureRdv());
-        } else if (newRdvDTO.getDateRdv() != null) {
-            existingRdv.setDateRdv(newRdvDTO.getDateRdv());
-        } else if (newRdvDTO.getHeureRdv() != null) {
-            existingRdv.setHeureRdv(newRdvDTO.getHeureRdv());
+            existingRdv.setDateRdv(newRdv.getDateRdv());
+            existingRdv.setHeureRdv(newRdv.getHeureRdv());
+        } else if (newRdv.getDateRdv() != null) {
+            existingRdv.setDateRdv(newRdv.getDateRdv());
+        } else if (newRdv.getHeureRdv() != null) {
+            existingRdv.setHeureRdv(newRdv.getHeureRdv());
         }
 
-        // Mettre à jour le statut si fourni
-        if (newRdvDTO.getStatusrdv() != null) {
-            existingRdv.setStatusrdv(StatusRdv.EN_COURS);
+        // Mise à jour du statut si fourni
+        if (newRdv.getStatusrdv() != null) {
+            existingRdv.setStatusrdv(newRdv.getStatusrdv());
         }
 
-
-
-        // Save the updated entity
-        RendezVous updatedRdv = rendezVousRepository.save(existingRdv);
-
-        // Convert the updated entity to RendezVousDTO and return
-        return new RendezVousDTO(updatedRdv);
+        return rendezVousRepository.save(existingRdv);
     }
+
 
 
 
@@ -144,41 +138,54 @@ rendezVous.setCriseAgricole(criseAgricole);
     }
 
     @Override
-    public List<RendezVousDTO> getRDVSpec(Long idSpec) {
+    public List<RendezVous> getRDVSpec(Long idSpec) {
         User user = userRepo.findById(idSpec).orElse(null);
+
+        if (!(user instanceof Specialist)) {
+            throw new RuntimeException("L'utilisateur avec l'ID " + idSpec + " n'est pas un spécialiste.");
+        }
+
         Specialist spec = (Specialist) user;
 
         List<RendezVous> listrdv = rendezVousRepository.findAll();
-        List<RendezVousDTO> result = new ArrayList<>();
+        List<RendezVous> result = new ArrayList<>();
 
         listrdv.forEach(rdv -> {
-            if (rdv.getDisponibilite().getSpecialist().equals(spec) && rdv.getStatusrdv()==StatusRdv.VALIDE) {
-                result.add(new RendezVousDTO(rdv));
+            if (rdv.getDisponibilite().getSpecialist().equals(spec) &&
+                    rdv.getStatusrdv() == StatusRdv.VALIDE) {
+                result.add(rdv);
             }
         });
 
         return result;
     }
 
+
     @Override
-    public List<RendezVousDTO> getALLRDVSpec(Long idSpec) {
+    public List<RendezVous> getALLRDVSpec(Long idSpec) {
         User user = userRepo.findById(idSpec).orElse(null);
+
+        if (!(user instanceof Specialist)) {
+            throw new RuntimeException("L'utilisateur avec l'ID " + idSpec + " n'est pas un spécialiste.");
+        }
+
         Specialist spec = (Specialist) user;
 
         List<RendezVous> listrdv = rendezVousRepository.findAll();
-        List<RendezVousDTO> result = new ArrayList<>();
+        List<RendezVous> result = new ArrayList<>();
 
-        listrdv.forEach(rdv -> {
-            if (rdv.getDisponibilite().getSpecialist().equals(spec) ) {
-                result.add(new RendezVousDTO(rdv));
+        for (RendezVous rdv : listrdv) {
+            if (rdv.getDisponibilite().getSpecialist().equals(spec)) {
+                result.add(rdv);
             }
-        });
+        }
 
         return result;
     }
 
+
     @Override
-    public RendezVousDTO updateRDVStatusToValid(Long idRDV) {
+    public RendezVous updateRDVStatusToValid(Long idRDV) {
         // Recherche du rendez-vous à partir de l'ID
         RendezVous rendezVous = rendezVousRepository.findById(idRDV).orElse(null);
 
@@ -186,27 +193,16 @@ rendezVous.setCriseAgricole(criseAgricole);
             // Mise à jour du statut du RDV
             rendezVous.setStatusrdv(StatusRdv.VALIDE);
 
-            // Sauvegarde du rendez-vous mis à jour dans la base de données
-            rendezVous = rendezVousRepository.save(rendezVous);
-
-            // Conversion en RendezVousDTO
-            RendezVousDTO rendezVousDTO = new RendezVousDTO(
-                    rendezVous.getIdRdv(),
-                    rendezVous.getUserId(),
-                    rendezVous.getDateRdv(),
-                    rendezVous.getHeureRdv(),
-                    rendezVous.getStatusrdv()
-            );
-
-            return rendezVousDTO;
+            // Sauvegarde dans la base de données
+            return rendezVousRepository.save(rendezVous);
         }
 
-        // Si le rendez-vous n'a pas été trouvé, retourne null ou un DTO avec des valeurs par défaut
+        // Si non trouvé, retourne null (ou tu peux lancer une exception si tu préfères)
         return null;
     }
 
     @Override
-    public RendezVousDTO updateRDVStatusToANNULE(Long idRDV) {
+    public RendezVous updateRDVStatusToANNULE(Long idRDV) {
         // Recherche du rendez-vous à partir de l'ID
         RendezVous rendezVous = rendezVousRepository.findById(idRDV).orElse(null);
 
@@ -214,36 +210,23 @@ rendezVous.setCriseAgricole(criseAgricole);
             // Mise à jour du statut du RDV
             rendezVous.setStatusrdv(StatusRdv.ANNULE);
 
-            // Sauvegarde du rendez-vous mis à jour dans la base de données
-            rendezVous = rendezVousRepository.save(rendezVous);
-
-            // Conversion en RendezVousDTO
-            RendezVousDTO rendezVousDTO = new RendezVousDTO(
-                    rendezVous.getIdRdv(),
-                    rendezVous.getUserId(),
-                    rendezVous.getDateRdv(),
-                    rendezVous.getHeureRdv(),
-                    rendezVous.getStatusrdv()
-            );
-
-            return rendezVousDTO;
+            // Sauvegarde du rendez-vous mis à jour
+            return rendezVousRepository.save(rendezVous);
         }
 
-        // Si le rendez-vous n'a pas été trouvé, retourne null ou un DTO avec des valeurs par défaut
+        // Si non trouvé
         return null;
     }
 
+
     @Override
-    public List<RendezVousDTO> getALLRDVAG(Long idUser) {
-
-
-
+    public List<RendezVous> getALLRDVAG(Long idUser) {
         List<RendezVous> listrdv = rendezVousRepository.findAll();
-        List<RendezVousDTO> result = new ArrayList<>();
+        List<RendezVous> result = new ArrayList<>();
 
         listrdv.forEach(rdv -> {
-            if (rdv.getUserId()==idUser ) {
-                result.add(new RendezVousDTO(rdv));
+            if (rdv.getUserId() == idUser) {
+                result.add(rdv);
             }
         });
 
@@ -251,35 +234,26 @@ rendezVous.setCriseAgricole(criseAgricole);
     }
 
     @Override
-    public List<RendezVousDTO> getVALIDRDVAG(Long idUser) {
-
+    public List<RendezVous> getVALIDRDVAG(Long idUser) {
         List<RendezVous> listrdv = rendezVousRepository.findAll();
-        List<RendezVousDTO> result = new ArrayList<>();
+        List<RendezVous> result = new ArrayList<>();
 
         listrdv.forEach(rdv -> {
-            if (rdv.getUserId()==idUser && rdv.getStatusrdv()==StatusRdv.VALIDE) {
-                result.add(new RendezVousDTO(rdv));
+            if (rdv.getUserId() == idUser && rdv.getStatusrdv() == StatusRdv.VALIDE) {
+                result.add(rdv);
             }
         });
 
         return result;
     }
 
+
     @Override
-    public RendezVousDTO getRDVASSCrisis(Long idCrisis) {
-        CriseAgricole crisis = criseAgricoleRepository.findById(idCrisis).orElse(null);
-        if (crisis == null) return null;
-
-        List<RendezVous> listrdv = rendezVousRepository.findAll();
-
-        for (RendezVous rdv : listrdv) {
-            if (rdv.getCriseAgricole() != null && rdv.getCriseAgricole().equals(crisis)) {
-                return new RendezVousDTO(rdv);
-            }
-        }
-
-        return null;
+    public RendezVous getRDVASSCrisis(Long idCrisis) {
+        return rendezVousRepository.findByCriseAgricole_IdCrise(idCrisis);
     }
+
+
 
 
 

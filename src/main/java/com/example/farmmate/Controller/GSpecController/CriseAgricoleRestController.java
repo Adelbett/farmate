@@ -2,8 +2,6 @@ package com.example.farmmate.Controller.GSpecController;
 
 
 import com.example.farmmate.Entities.GRdv.CriseAgricole;
-import com.example.farmmate.Entities.GRdv.CriseAgricoleDTO;
-import com.example.farmmate.Entities.GRdv.RapportDTO;
 import com.example.farmmate.Entities.Guser.Specialist;
 import com.example.farmmate.Services.ServicesGSpecialistes.ICriseAgricoleServices;
 import lombok.AllArgsConstructor;
@@ -28,8 +26,8 @@ public class CriseAgricoleRestController {
     }
 
     @PutMapping("updateCriseAgricole/{idCrise}")
-    public CriseAgricoleDTO updateCrise(@PathVariable Long idCrise, @RequestBody CriseAgricoleDTO criseDetailsDTO) {
-        return criseAgricoleServices.updateCrise(idCrise,criseDetailsDTO);
+    public CriseAgricole updateCrise(@PathVariable Long idCrise, @RequestBody CriseAgricole criseAgricole) {
+        return criseAgricoleServices.updateCrise(idCrise,criseAgricole);
     }
 
     @GetMapping("get/{numCriseAgricole}")
@@ -38,7 +36,7 @@ public class CriseAgricoleRestController {
     }
 
     @GetMapping("getallCrise")
-    public List< CriseAgricoleDTO> retrieveAllCriseAgricole() {
+    public List< CriseAgricole> retrieveAllCriseAgricole() {
 
         return criseAgricoleServices.findAll();
     }
@@ -49,7 +47,7 @@ public class CriseAgricoleRestController {
     }
 
     @GetMapping("allCrisisByUser/{userId}")
-    public List<CriseAgricoleDTO> CriseByUserID(@PathVariable Long userId){
+    public List<CriseAgricole> CriseByUserID(@PathVariable Long userId){
         return criseAgricoleServices.CriseByUserID(userId);
     }
 @DeleteMapping ("deletecrisis/{idCrisis}")
@@ -58,9 +56,12 @@ public void deleteCrise(@PathVariable Long idCrisis){
 }
 
 @GetMapping ("viewCrisisSpec/{idRDV}")
-public CriseAgricoleDTO viewCrisisSpec(@PathVariable Long idRDV){
+public CriseAgricole viewCrisisSpec(@PathVariable Long idRDV){
         return criseAgricoleServices.viewCrisisSpec(idRDV);
 }
 
-
+@GetMapping ("ALLSPEC")
+    public  List<Specialist> getAllSpecialists(){
+        return criseAgricoleServices.getAllSpecialists();
+}
 }

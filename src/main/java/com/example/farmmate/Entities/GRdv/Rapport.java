@@ -1,6 +1,7 @@
 package com.example.farmmate.Entities.GRdv;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -27,7 +28,7 @@ String descrptionRapport ;
     String imageRapport;
 
 @OneToOne
-
+@JsonIgnore
     CriseAgricole criseagricole;
     long specId;
 

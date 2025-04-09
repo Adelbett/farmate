@@ -1,7 +1,6 @@
 package com.example.farmmate.Services.ServicesGSpecialistes;
 
 import com.example.farmmate.Entities.GRdv.Rapport;
-import com.example.farmmate.Entities.GRdv.RapportDTO;
 
 import java.util.List;
 
@@ -13,6 +12,6 @@ public interface IRapportServices {
     void deleteRapport(Long numRapport);
     List<Rapport> findAll();
 
-    RapportDTO getRapportByCrisis(Long idCrisis);
-     RapportDTO getRapportByCrisisAndIdUser(Long idCrisis,Long userId);
+    Rapport getRapportByCrisis(Long idCrisis);
+    Rapport getRapportByCrisisAndIdUser(Long idCrisis,Long userId);
 }

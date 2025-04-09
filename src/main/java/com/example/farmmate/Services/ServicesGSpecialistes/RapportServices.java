@@ -2,11 +2,9 @@ package com.example.farmmate.Services.ServicesGSpecialistes;
 
 import com.example.farmmate.Entities.GRdv.CriseAgricole;
 import com.example.farmmate.Entities.GRdv.Rapport;
-import com.example.farmmate.Entities.GRdv.RapportDTO;
 import com.example.farmmate.Entities.GRdv.StatusRdv;
 import com.example.farmmate.Repositories.RepoGSpescialistes.ICriseAgricoleRepository;
 import com.example.farmmate.Repositories.RepoGSpescialistes.IRapportRepository;
-import com.example.farmmate.Services.ServicesGSpecialistes.IRapportServices;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -76,53 +74,27 @@ rapportRepository.deleteById(numRapport);
     }
 
     @Override
-    public RapportDTO getRapportByCrisis(Long idCrisis) {
-        // Récupérer la crise agricole en utilisant l'ID
-        CriseAgricole criseAgricole = criseAgricoleRepository.findById(idCrisis).orElse(null);
-
-        // Vérifier si la crise agricole existe et qu'elle a un rapport associé
-        if (criseAgricole != null && criseAgricole.getRapport() != null) {
-            // Convertir l'entité Rapport en RapportDTO
-            Rapport rapport = criseAgricole.getRapport();
-            return new RapportDTO(
-                    rapport.getIdRapport(),
-                    rapport.getDescrptionRapport(),
-                    rapport.getNiveauGravite(),
-                    rapport.getSuiviNecessaire(),
-                    rapport.getUrlFicheTechnique(),
-                    rapport.getCriseagricole() != null ? rapport.getCriseagricole().getIdCrise() : null,
-                    rapport.getSpecId()
-            );
-        }
-
-        // Si la crise n'existe pas ou n'a pas de rapport, retourner null ou un objet Vide
-        return null;
+    public Rapport getRapportByCrisis(Long idCrisis) {
+        // Utilisation de la méthode repository pour récupérer le rapport directement
+        return rapportRepository.findByCriseagricoleIdCrise(idCrisis);
     }
+
 
 
 
     @Override
-    public RapportDTO getRapportByCrisisAndIdUser(Long idCrisis,Long idUser) {
-        // Récupérer la crise agricole en utilisant l'ID
-        CriseAgricole criseAgricole = criseAgricoleRepository.findById(idCrisis).orElse(null);
+    public Rapport getRapportByCrisisAndIdUser(Long idCrisis, Long idUser) {
+        // Récupérer le rapport à partir du repository
+        Rapport rapport = rapportRepository.findByCriseagricole_IdCriseAndCriseagricole_UserId(idCrisis, idUser);
 
-        // Vérifier si la crise agricole existe et qu'elle a un rapport associé
-        if (criseAgricole != null && criseAgricole.getRapport() != null && criseAgricole.getUserId()==idUser && criseAgricole.getRendezvous().getStatusrdv()!= StatusRdv.EN_COURS) {
-            // Convertir l'entité Rapport en RapportDTO
-            Rapport rapport = criseAgricole.getRapport();
-            return new RapportDTO(
-                    rapport.getIdRapport(),
-                    rapport.getDescrptionRapport(),
-                    rapport.getNiveauGravite(),
-                    rapport.getSuiviNecessaire(),
-                    rapport.getUrlFicheTechnique(),
-                    rapport.getCriseagricole() != null ? rapport.getCriseagricole().getIdCrise() : null,
-                    rapport.getSpecId()
-            );
+        // Vérifier si le rapport existe et que la crise est bien associée à l'utilisateur et que le statut du rendez-vous n'est pas EN_COURS
+        if (rapport != null && rapport.getCriseagricole() != null && rapport.getCriseagricole().getRendezvous().getStatusrdv() != StatusRdv.EN_COURS) {
+            return rapport;
         }
 
-        // Si la crise n'existe pas ou n'a pas de rapport, retourner null ou un objet Vide
+        // Si le rapport n'existe pas ou que les conditions ne sont pas remplies, retourne null
         return null;
     }
+
 
 }

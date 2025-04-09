@@ -39,10 +39,13 @@ public class RendezVous implements Serializable {
 
 
     @ManyToOne
+    @JsonIgnore
     Disponibilite disponibilite;
 
-    @OneToOne(orphanRemoval = true, cascade = CascadeType.ALL)
 
+
+    @OneToOne(orphanRemoval = true, cascade = CascadeType.ALL)
+    @JsonIgnore
 
     CriseAgricole criseAgricole;
 
