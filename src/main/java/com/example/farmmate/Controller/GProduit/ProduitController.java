@@ -2,6 +2,7 @@ package com.example.farmmate.Controller.GProduit;
 
 import com.example.farmmate.Entities.GProduit.Panier;
 import com.example.farmmate.Entities.GProduit.Produit;
+import com.example.farmmate.Entities.GProduit.StatusProduit;
 import com.example.farmmate.Services.GProduit.PanierService;
 import com.example.farmmate.Services.GProduit.ProduitService;
 import lombok.AllArgsConstructor;
@@ -45,5 +46,19 @@ public class ProduitController {
     @PostMapping("ListProduitByUser/{idUser}")
     public List<Produit> ListProduitByUser (@PathVariable Long idUser) {
        return  ListProduitByUser(idUser) ; }
+    @GetMapping("en-attente")
+    public List<Produit> getProduitsEnAttente() {
+        return produitService.ListProduitByStatusEnAttente();
+}
+
+
+    @PutMapping("/updateStatusAndRemarque/{idProduit}")
+    public Produit updateStatusAndRemarque(
+            @PathVariable Long idProduit,
+            @RequestParam StatusProduit statusProduit,
+            @RequestParam String remarque) {
+
+        return produitService.updateStatusAndRemarque(idProduit, statusProduit, remarque);
+    }
 
 }

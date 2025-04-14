@@ -4,6 +4,7 @@ import com.example.farmmate.Entities.GProduit.Panier;
 import com.example.farmmate.Entities.GProduit.Produit;
 import com.example.farmmate.Services.GProduit.PanierService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -66,5 +67,43 @@ public class PanierController {
     public List<Produit> getProduitsDuPanier(@PathVariable Long idUsersession) {
         return panierService.getProduitsDuPanier(idUsersession);
 
+    }
+    @PostMapping("/personalized")
+    public ResponseEntity<?> createPersonalizedCart(@RequestBody Map<String, Object> request) {
+        // Vérifier si les champs requis existent
+        if (request.get("userId") == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Le paramètre 'userId' est requis"));
+        }
+        if (request.get("budget") == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Le paramètre 'budget' est requis"));
+        }
+
+        // Extraire les valeurs avec une gestion de null sécurisée
+        Long userId;
+        int budget;
+        String category = null;
+
+        try {
+            userId = Long.valueOf(String.valueOf(request.get("userId")));
+            budget = Integer.parseInt(String.valueOf(request.get("budget")));
+
+            // Catégorie est optionnelle, on la traite séparément
+            if (request.get("category") != null) {
+                category = String.valueOf(request.get("category"));
+                // Si category est une chaîne vide, on la considère comme null
+                if (category.isEmpty()) {
+                    category = null;
+                }
+            }
+        } catch (NumberFormatException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Format de données invalide: " + e.getMessage()));
+        }
+
+        try {
+            Map<String, Object> result = panierService.createPersonalizedCart(userId, budget, category);
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
     }
     }

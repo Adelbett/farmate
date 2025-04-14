@@ -4,6 +4,7 @@ import com.example.farmmate.Entities.GProduit.Panier;
 import com.example.farmmate.Entities.GProduit.Produit;
 
 import java.util.List;
+import java.util.Map;
 
 public interface IpanierService {
     Panier addPanier(Long idUsersession,Long idproduit,int quantitePanier);
@@ -15,5 +16,6 @@ public interface IpanierService {
     public Panier supprimerProduitDuPanier(Long idUsersession, Long idproduit);
     public List<Produit> getProduitsDuPanier(Long idUsersession);
     public Panier modifierQuantitePanier(Long idUsersession, Long idproduit, int nouvelleQuantite) ;
-
+    public Map<String, Object> createPersonalizedCart(Long userId, int budget, String category);
+    public List<Produit> findSuitableProducts(int budget, String category);
 }

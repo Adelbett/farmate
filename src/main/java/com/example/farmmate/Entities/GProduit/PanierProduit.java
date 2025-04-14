@@ -16,10 +16,11 @@ public class PanierProduit {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @JsonBackReference
 
     @ManyToOne
     @JoinColumn(name = "id_panier")
+    @JsonBackReference
+
     private Panier panier;
     @JsonBackReference
 

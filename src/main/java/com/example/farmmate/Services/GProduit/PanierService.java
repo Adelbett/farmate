@@ -1,8 +1,6 @@
 package com.example.farmmate.Services.GProduit;
 
-import com.example.farmmate.Entities.GProduit.Panier;
-import com.example.farmmate.Entities.GProduit.PanierProduit;
-import com.example.farmmate.Entities.GProduit.Produit;
+import com.example.farmmate.Entities.GProduit.*;
 import com.example.farmmate.Entities.Guser.User;
 import com.example.farmmate.Repositories.GProduit.PanierProduitRep;
 import com.example.farmmate.Repositories.GProduit.PanierRep;
@@ -15,10 +13,9 @@ import org.springframework.stereotype.Service;
 
 import java.sql.Date;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 @AllArgsConstructor
 @Service
@@ -79,6 +76,7 @@ public class PanierService implements IpanierService{
 
         // Réduire le stock du produit en fonction de la quantité ajoutée au panier
         produit.setStockProduit(produit.getStockProduit() - quantitePanier);
+        produit.setCountt(quantitePanier);
 
         // Sauvegarder le panierProduit (ajout dans la table de jointure)
         panierProduitRep.save(panierProduit);
@@ -164,6 +162,8 @@ public class PanierService implements IpanierService{
 
                 // Restaurer le stock du produit
                 produit.setStockProduit(produit.getStockProduit() + panierProduit.getQuantite());
+                produit.setCountt(produit.getCountt()-panierProduit.getQuantite());
+
                 produitrep.save(produit); // Sauvegarder la mise à jour du stock
 
                 break;
@@ -263,5 +263,250 @@ public class PanierService implements IpanierService{
         panierRep.save(panier); // Sauvegarder le panier avec le produit mis à jour
 
         return panier; // Retourner le panier mis à jour
-} }
+}
+
+    @Override
+    public Map<String, Object> createPersonalizedCart(Long userId, int budget, String category) {
+        if (budget < 20) {
+            throw new RuntimeException("Le budget minimum doit être de 20€.");
+        }
+
+        User user = userRep.findById(userId).orElse(null);
+        if (user == null) {
+            throw new RuntimeException("Utilisateur non trouvé.");
+        }
+
+        Panier panier = panierRep.findByUserId(userId);
+        if (panier == null) {
+            panier = new Panier();
+            panier.setUserId(userId);
+            panier.setDateCreation(Date.valueOf(LocalDate.now()));
+            panier = panierRep.save(panier);
+        }
+
+        Set<Long> produitsDejaPresents = panier.getPanierProduits() == null ? new HashSet<>() :
+                panier.getPanierProduits().stream()
+                        .map(pp -> pp.getProduit().getIdProduit())
+                        .collect(Collectors.toSet());
+
+        List<Produit> produitsDisponibles = produitrep.findAll().stream()
+                .filter(p -> p.getStatusProduit() == StatusProduit.Disponible)
+                .filter(p -> p.getStockProduit() > 0)
+                .filter(p -> p.getDateExp().after(Date.valueOf(LocalDate.now())))
+                .filter(p -> !produitsDejaPresents.contains(p.getIdProduit()))
+                .collect(Collectors.toList());
+
+        if (category != null && !category.isEmpty()) {
+            try {
+                CategorieProduit cat = CategorieProduit.valueOf(category.toUpperCase());
+                produitsDisponibles = produitsDisponibles.stream()
+                        .filter(p -> p.getCategorieProduit() == cat)
+                        .collect(Collectors.toList());
+            } catch (IllegalArgumentException e) {
+                throw new RuntimeException("Catégorie invalide: " + category);
+            }
+        }
+
+        if (produitsDisponibles.isEmpty()) {
+            throw new RuntimeException("Aucun produit disponible.");
+        }
+
+        // Calculer le stock moyen pour déterminer le seuil de 50%
+        double stockMoyen = produitsDisponibles.stream()
+                .mapToInt(Produit::getStockProduit)
+                .average()
+                .orElse(0);
+        double seuilStock = stockMoyen * 0.5;
+
+        // Date actuelle pour calculer la proximité de la date d'expiration
+        Date aujourdHui = Date.valueOf(LocalDate.now());
+
+        // Assigner un score à chaque produit en fonction de sa date d'expiration et son stock
+        Map<Produit, Double> produitsAvecScore = new HashMap<>();
+
+        for (Produit produit : produitsDisponibles) {
+            // Calculer la différence en jours entre aujourd'hui et la date d'expiration
+            long diffInMillies = produit.getDateExp().getTime() - aujourdHui.getTime();
+            long diffJours = TimeUnit.DAYS.convert(diffInMillies, TimeUnit.MILLISECONDS);
+
+            // Formule de score: plus la date d'expiration est proche, plus le score est élevé
+            // Le score diminue exponentiellement avec le nombre de jours avant expiration
+            double scoreExpiration = Math.exp(-0.1 * diffJours); // Fonction exponentielle décroissante
+
+            // Bonus pour les produits avec stock élevé
+            double scoreStock = produit.getStockProduit() > seuilStock ? 1.5 : 1.0;
+
+            // Score final = combinaison des deux facteurs
+            double scoreFinal = scoreExpiration * scoreStock;
+
+            produitsAvecScore.put(produit, scoreFinal);
+        }
+
+        // Trier les produits par score décroissant
+        List<Produit> produitsTries = produitsAvecScore.entrySet().stream()
+                .sorted(Map.Entry.<Produit, Double>comparingByValue().reversed())
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toList());
+
+        // Distribution du budget basée sur le score
+        double scoreTotal = produitsAvecScore.values().stream().mapToDouble(Double::doubleValue).sum();
+        Map<Produit, Integer> budgetParProduit = new HashMap<>();
+
+        for (Produit produit : produitsTries) {
+            double pourcentageBudget = produitsAvecScore.get(produit) / scoreTotal;
+            int budgetAlloue = (int) (budget * pourcentageBudget);
+            budgetParProduit.put(produit, Math.max(budgetAlloue, 1)); // Au moins 1€ par produit
+        }
+
+        int budgetRestant = budget;
+        List<Long> addedProductIds = new ArrayList<>();
+        Map<Long, Integer> produitQuantites = new HashMap<>();
+        int totalSpent = 0;
+
+        // Quantité minimale pour les produits prioritaires
+        final int quantiteMinimale = 10;
+
+        // Traiter d'abord les produits triés par priorité
+        for (Produit produit : produitsTries) {
+            int prix = produit.getPrixProduit();
+            int stockDisponible = produit.getStockProduit();
+            int budgetAlloue = budgetParProduit.get(produit);
+
+            // Si le budget alloué est insuffisant, utiliser le budget restant
+            budgetAlloue = Math.min(budgetAlloue, budgetRestant);
+
+            if (budgetAlloue < prix) {
+                continue; // Passer au produit suivant si on ne peut pas en acheter au moins un
+            }
+
+            // Calculer le nombre d'unités en fonction du budget alloué
+            int nombreUnites = Math.min(stockDisponible, budgetAlloue / prix);
+
+            // Pour les produits prioritaires (début de la liste), essayer d'atteindre la quantité minimale
+            if (produitsTries.indexOf(produit) < produitsTries.size() / 3) { // Premier tiers = prioritaires
+                long diffInMillies = produit.getDateExp().getTime() - aujourdHui.getTime();
+                long diffJours = TimeUnit.DAYS.convert(diffInMillies, TimeUnit.MILLISECONDS);
+
+                if (diffJours < 14 && stockDisponible >= quantiteMinimale && (prix * quantiteMinimale) <= budgetRestant) {
+                    nombreUnites = Math.max(nombreUnites, quantiteMinimale);
+                }
+            }
+
+            if (nombreUnites > 0) {
+                // Ajouter le produit au panier
+                PanierProduit pp = new PanierProduit();
+                pp.setPanier(panier);
+                pp.setProduit(produit);
+                pp.setQuantite(nombreUnites);
+                panierProduitRep.save(pp);
+
+                // Mettre à jour le stock et la popularité du produit
+                produit.setStockProduit(produit.getStockProduit() - nombreUnites);
+                produit.setCountt(nombreUnites);
+                produitrep.save(produit);
+
+                // Mettre à jour les statistiques
+                int coutTotal = nombreUnites * prix;
+                addedProductIds.add(produit.getIdProduit());
+                produitQuantites.put(produit.getIdProduit(), nombreUnites);
+                totalSpent += coutTotal;
+                budgetRestant -= coutTotal;
+            }
+
+            // Arrêter si le budget est épuisé
+            if (budgetRestant < prix) {
+                break;
+            }
+        }
+
+        // S'il reste du budget, faire un deuxième passage pour essayer de l'utiliser complètement
+        if (budgetRestant > 0) {
+            for (Produit produit : produitsTries) {
+                // Sauter les produits déjà dans le panier
+                if (produitQuantites.containsKey(produit.getIdProduit())) {
+                    continue;
+                }
+
+                int prix = produit.getPrixProduit();
+                if (budgetRestant >= prix && produit.getStockProduit() > 0) {
+                    int unitesPossibles = Math.min(produit.getStockProduit(), budgetRestant / prix);
+
+                    if (unitesPossibles > 0) {
+                        // Ajouter le produit au panier
+                        PanierProduit pp = new PanierProduit();
+                        pp.setPanier(panier);
+                        pp.setProduit(produit);
+                        pp.setQuantite(unitesPossibles);
+                        panierProduitRep.save(pp);
+
+                        // Mettre à jour le stock et la popularité du produit
+                        produit.setStockProduit(produit.getStockProduit() - unitesPossibles);
+                        produit.setCountt(unitesPossibles);
+                        produitrep.save(produit);
+
+                        // Mettre à jour les statistiques
+                        int coutTotal = unitesPossibles * prix;
+                        addedProductIds.add(produit.getIdProduit());
+                        produitQuantites.put(produit.getIdProduit(), unitesPossibles);
+                        totalSpent += coutTotal;
+                        budgetRestant -= coutTotal;
+                    }
+                }
+
+                if (budgetRestant < prix) {
+                    break;
+                }
+            }
+        }
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("produits", produitrep.findAllById(addedProductIds));
+        result.put("quantites", produitQuantites);
+        result.put("totalDepense", totalSpent);
+        result.put("nombreProduits", addedProductIds.size());
+
+        return result; }
+
+    @Override
+    public List<Produit> findSuitableProducts(int budget, String category) {
+        List<Produit> allProducts = produitrep.findAll();
+        LocalDate currentDate = LocalDate.now();
+
+        // Filtrer d'abord par statut et catégorie (filtres de base)
+        List<Produit> filtresBase = allProducts.stream()
+                .filter(p -> p.getStatusProduit().equals(StatusProduit.Disponible.toString()))
+                .filter(p -> category == null || category.isEmpty() || p.getCategorieProduit().toString().equals(category))
+                .collect(Collectors.toList());
+
+        // Produits qui respectent au moins une des conditions
+        List<Produit> produitsValides = filtresBase.stream()
+                .filter(p ->
+                        // Condition 1: Bonne date d'expiration
+                        (p.getDateExp() != null &&
+                                p.getDateExp().toLocalDate().isAfter(currentDate) &&
+                                p.getDateExp().toLocalDate().isBefore(currentDate.plusMonths(3)))
+                                ||
+                                // Condition 2: Bon stock
+                                (p.getStockProduit() >= 10 && p.getStockProduit() <= 500)
+                                ||
+                                // Condition 3: Dans le budget
+                                (p.getPrixProduit() * 10 <= budget)
+                )
+                .collect(Collectors.toList());
+
+        // Si des produits valides existent, les retourner
+        if (!produitsValides.isEmpty()) {
+            return produitsValides;
+        }
+
+        // Sinon, retourner des produits aléatoires qui respectent le budget
+        List<Produit> aleatoires = filtresBase.stream()
+                .filter(p -> p.getPrixProduit() * 10 <= budget)
+                .collect(Collectors.toList());
+
+        // Retourner jusqu'à 3 produits aléatoires
+        Collections.shuffle(aleatoires);
+        return aleatoires.stream().limit(3).collect(Collectors.toList());
+    }
+}
 

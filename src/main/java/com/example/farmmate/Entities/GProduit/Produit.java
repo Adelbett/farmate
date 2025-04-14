@@ -33,9 +33,12 @@ public class Produit {
     @Enumerated(EnumType.STRING)
     private CategorieProduit categorieProduit;
     private String description ;
+    private String remarque  ;
+    private int countt  ;
+    private int prixReel  ;
 
     @JsonIgnore
-    @OneToMany(mappedBy = "produit" ,cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "produit" )
     Set<PanierProduit> panierProduits;
      @ManyToOne
      Agriculteur agriculteur ;

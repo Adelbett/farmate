@@ -23,7 +23,7 @@ public class Panier {
     private Date dateCreation ;
 
     // Relation many-to-many via table de jointure PanierProduit
-    @OneToMany(mappedBy = "panier", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "panier", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
     private Set<PanierProduit> panierProduits = new HashSet<>();
     long userId;
