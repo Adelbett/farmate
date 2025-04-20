@@ -6,6 +6,8 @@ import com.example.farmmate.Entities.Guser.Specialist;
 import com.example.farmmate.Services.ServicesGSpecialistes.ICriseAgricoleServices;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -64,4 +66,18 @@ public CriseAgricole viewCrisisSpec(@PathVariable Long idRDV){
     public  List<Specialist> getAllSpecialists(){
         return criseAgricoleServices.getAllSpecialists();
 }
+
+    @GetMapping("getSpecNameByCrisis/{idCrise}")
+    public ResponseEntity<String> getUsernameFromCrise(@PathVariable Long idCrise) {
+        String username = criseAgricoleServices.getUsernameFromCrise(idCrise);
+
+        if (username != null) {
+            return ResponseEntity.ok(username); // Si le nom d'utilisateur existe, renvoyer un status 200 avec le nom
+        } else {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Utilisateur non trouvé"); // Sinon, renvoyer une erreur 404
+        }
+    }
+
+
+
 }

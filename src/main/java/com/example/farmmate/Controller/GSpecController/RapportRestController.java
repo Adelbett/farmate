@@ -4,9 +4,12 @@ import com.example.farmmate.Entities.GRdv.Rapport;
 import com.example.farmmate.Services.ServicesGSpecialistes.IRapportServices;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @AllArgsConstructor
@@ -45,5 +48,17 @@ public class RapportRestController {
     @GetMapping("RapportPerUser/{idCrisis}/{idUser}")
     public Rapport getRapportByCrisisAndIdUser(@PathVariable Long idCrisis, @PathVariable Long idUser){
         return rapportServices.getRapportByCrisisAndIdUser(idCrisis,idUser);
+    }
+
+    @GetMapping("/analyze-image/{idCrise}")
+    public ResponseEntity<Map<String, String>> analyzeImage(@PathVariable Long idCrise) {
+        // Your existing analysis code
+        String analysisResult = rapportServices.generateObservationsFromImage(idCrise);
+
+        // Return as JSON
+        Map<String, String> response = new HashMap<>();
+        response.put("result", analysisResult);
+
+        return ResponseEntity.ok(response);
     }
 }

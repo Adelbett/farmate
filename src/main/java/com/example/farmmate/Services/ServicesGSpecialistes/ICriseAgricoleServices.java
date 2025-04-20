@@ -18,4 +18,6 @@ List<CriseAgricole> CriseByUserID(Long userID);
 
     CriseAgricole viewCrisisSpec(Long idRDV);
     List<Specialist> getAllSpecialists();
-}
+     String getUsernameFromCrise(Long idCrise) ;
+
+    }

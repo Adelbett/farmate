@@ -2,11 +2,13 @@ package com.example.farmmate.Entities.GRdv;
 
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 
 @Entity
 @Getter
@@ -20,15 +22,18 @@ public class Rapport  implements Serializable {
     long idRapport  ;
 
 String descrptionRapport ;
+    String observation ;
     @Enumerated(EnumType.STRING)
     NiveauGravite niveauGravite;
 
     boolean suiviNecessaire;
     String urlFicheTechnique;
     String imageRapport;
+    LocalDateTime dateCreation;
+
 
 @OneToOne
-@JsonIgnore
+@JsonIgnoreProperties("rapport") // ← si CriseAgricole contient un lien vers Rapport
     CriseAgricole criseagricole;
     long specId;
 

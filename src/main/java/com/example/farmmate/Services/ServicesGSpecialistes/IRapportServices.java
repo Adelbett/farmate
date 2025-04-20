@@ -1,5 +1,7 @@
 package com.example.farmmate.Services.ServicesGSpecialistes;
 
+import com.example.farmmate.Entities.GRdv.CriseAgricole;
+import com.example.farmmate.Entities.GRdv.NiveauGravite;
 import com.example.farmmate.Entities.GRdv.Rapport;
 
 import java.util.List;
@@ -14,4 +16,9 @@ public interface IRapportServices {
 
     Rapport getRapportByCrisis(Long idCrisis);
     Rapport getRapportByCrisisAndIdUser(Long idCrisis,Long userId);
+    double calculerTauxGravite(NiveauGravite niveau);
+    int estimerInterventions(NiveauGravite niveau);
+    void initialiserRapport(Rapport rapport, CriseAgricole crise);
+    String generateObservationsFromImage(Long idCrise);
+
 }

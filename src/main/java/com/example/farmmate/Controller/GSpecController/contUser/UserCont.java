@@ -2,6 +2,7 @@ package com.example.farmmate.Controller.GSpecController.contUser;
 
 
 import com.example.farmmate.Entities.GRdv.Disponibilite;
+import com.example.farmmate.Entities.Guser.Agriculteur;
 import com.example.farmmate.Entities.Guser.Specialist;
 import com.example.farmmate.Services.ServicesGSpecialistes.IDisponibiliteServices;
 import com.example.farmmate.Services.ServicesGSpecialistes.UserTest.IUserServ;
@@ -21,4 +22,8 @@ public class UserCont {
         return userServ.addUser(sp);
 
     }
+
+    @PostMapping("addAg")
+    public Agriculteur addUser(@RequestBody Agriculteur agriculteur) {
+        return userServ.addUser(agriculteur);    }
 }

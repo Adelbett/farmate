@@ -1,8 +1,10 @@
 package com.example.farmmate.Services.ServicesGSpecialistes;
 
+import com.example.farmmate.Entities.GRdv.CriseAgricole;
 import com.example.farmmate.Entities.GRdv.RendezVous;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface IRendezVousServices {
     RendezVous associateRendezVousToDispo(RendezVous rendezVous,  Long idDisponibilite,Long idUser,Long criseId);
@@ -23,5 +25,14 @@ public interface IRendezVousServices {
 
     RendezVous getRDVASSCrisis(Long idCrisis);
 
+    RendezVous makeAnAppointment(RendezVous rendezVous,  Long idDisponibilite,Long idUser);
 
+    List<RendezVous> getRdvByUser(Long userId);
+
+    String getUsername(Long idUser) ;
+    void gererRendezVousSelonRisque(Long idCrise);
+
+     Optional<RendezVous> proposerRendezVous(Long idCrise);
+
+    boolean isSpecialistTemporarilyUnavailable(Long idSpec);
 }

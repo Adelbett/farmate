@@ -1,9 +1,6 @@
 package com.example.farmmate.Entities.GRdv;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
-import com.fasterxml.jackson.annotation.JsonIdentityInfo;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
-import com.fasterxml.jackson.annotation.ObjectIdGenerators;
+import com.fasterxml.jackson.annotation.*;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -48,7 +45,7 @@ Float estimationRisque; //pour des previsions , si risque elevé prise de rdv au
 
 
     @OneToOne(mappedBy = "criseAgricole", cascade = CascadeType.ALL, orphanRemoval = true)
-
+     @JsonIgnore
     RendezVous rendezvous;
 
 

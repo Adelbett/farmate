@@ -39,7 +39,7 @@ public class Disponibilite  implements Serializable {
     Specialist specialist;   //session
 
     @OneToMany(mappedBy = "disponibilite",cascade = CascadeType.ALL)
-
+    @JsonIgnore
     Set<RendezVous> rendezVousSet;
 
 }

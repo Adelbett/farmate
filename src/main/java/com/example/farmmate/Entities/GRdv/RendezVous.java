@@ -39,7 +39,7 @@ public class RendezVous implements Serializable {
 
 
     @ManyToOne
-    @JsonIgnore
+
     Disponibilite disponibilite;
 
 

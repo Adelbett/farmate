@@ -4,10 +4,7 @@ import com.example.farmmate.Entities.GRdv.*;
 import com.example.farmmate.Entities.Guser.Specialist;
 import com.example.farmmate.Entities.Guser.TypeSpecialiste;
 import com.example.farmmate.Entities.Guser.User;
-import com.example.farmmate.Repositories.RepoGSpescialistes.ICriseAgricoleRepository;
-import com.example.farmmate.Repositories.RepoGSpescialistes.IRapportRepository;
-import com.example.farmmate.Repositories.RepoGSpescialistes.IRendezVousRepository;
-import com.example.farmmate.Repositories.RepoGSpescialistes.IUserRepo;
+import com.example.farmmate.Repositories.RepoGSpescialistes.*;
 import com.example.farmmate.Services.ServicesGSpecialistes.ICriseAgricoleServices;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
@@ -27,11 +24,38 @@ public class CriseAgricoleServices implements ICriseAgricoleServices {
     private ICriseAgricoleRepository criseAgricoleRepository;
     private IUserRepo userRepo;
     private IRendezVousRepository rendezVousRepository;
-private IRapportRepository rapportRepository;
-    @Override
-    public CriseAgricole addCrise(CriseAgricole crise,Long userId) {
+    private MeteoService meteoService;
+    private GeocodingService geocodingService;
 
+    private IRapportRepository rapportRepository;
+private ISpecPointsRepository specialistPointsRepository;
+    private RisqueAgricoleService risqueAgricoleService;
+    @Override
+    public CriseAgricole addCrise(CriseAgricole crise, Long userId) {
         crise.setUserId(userId);
+
+        // 1. Obtenir les coordonnées à partir de la localisation saisie
+        GeocodingService.Coordinates coords = geocodingService.getCoordinates(crise.getLocalisation());
+
+        if (coords != null) {
+            // 2. Obtenir le lieu à partir des coordonnées (reverse geocoding)
+            String lieu = geocodingService.getLieuFromCoordinates(coords.getLatitude(), coords.getLongitude());
+            crise.setLocalisation(lieu); // On écrase la saisie avec le vrai nom du lieu
+
+            // 3. Obtenir les données météo depuis les coordonnées
+            MeteoService.WeatherData weatherData = meteoService.getWeatherData(coords.getLatitude(), coords.getLongitude());
+
+            if (weatherData != null) {
+                crise.setTemperature(weatherData.getTemperature());
+                crise.setHumidite(weatherData.getHumidity());
+            }
+        }
+
+        // 4. Calculer le risque
+        Float risque = risqueAgricoleService.calculerRisque(crise);
+        crise.setEstimationRisque(risque);
+
+        // 5. Sauvegarder la crise avec les infos finales
         return criseAgricoleRepository.save(crise);
     }
 
@@ -97,6 +121,17 @@ private IRapportRepository rapportRepository;
             rapportRepository.delete(criseAgricole.getRapport());
         }
 
+        Specialist specialist = criseAgricole.getRendezvous().getDisponibilite().getSpecialist();
+        // Décrémenter les points du spécialiste s'il existe
+        if (specialist != null) {
+            SpecialistPoints sp = specialistPointsRepository.findByIdSpec(specialist.getIdUser()).orElse(null);
+            if (sp != null && sp.getNbPoints() > 0) {
+                sp.setNbPoints(sp.getNbPoints() - 1);
+                specialistPointsRepository.save(sp);
+            }
+        }
+
+
         criseAgricoleRepository.delete(criseAgricole);  // Supprimer la crise elle-même
     }
 
@@ -158,8 +193,17 @@ private IRapportRepository rapportRepository;
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public String getUsernameFromCrise(Long idCrise) {
+        CriseAgricole crise=criseAgricoleRepository.findById(idCrise).orElse(null);
+        if (crise.getRendezvous() != null &&
+                crise.getRendezvous().getDisponibilite() != null &&
+                crise.getRendezvous().getDisponibilite().getSpecialist() != null) {
 
-
+            return crise.getRendezvous().getDisponibilite().getSpecialist().getUsername();
+        }
+        return null;
+    }
 
 
     private TypeSpecialiste getSpecialisteTypeForCulture(TypeCulture culture) {

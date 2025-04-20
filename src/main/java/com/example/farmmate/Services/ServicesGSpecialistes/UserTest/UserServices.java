@@ -1,5 +1,6 @@
 package com.example.farmmate.Services.ServicesGSpecialistes.UserTest;
 
+import com.example.farmmate.Entities.Guser.Agriculteur;
 import com.example.farmmate.Entities.Guser.Specialist;
 import com.example.farmmate.Entities.Guser.User;
 import com.example.farmmate.Repositories.RepoGSpescialistes.IUserRepo;
@@ -15,5 +16,9 @@ public class UserServices implements IUserServ {
     @Override
     public Specialist addUser(Specialist sp) {
         return userRepo.save(sp);
+    }
+    @Override
+    public Agriculteur addUser(Agriculteur agriculteur) {
+        return userRepo.save(agriculteur);
     }
 }
