@@ -13,5 +13,6 @@ import java.util.List;
 public interface ProduitRep extends JpaRepository<Produit,Long> {
     List<Produit> findAllByStatusProduit(StatusProduit statusProduit);
     List<Produit> findAllByAgriculteur_IdUser(Long idUser);
+    List<Produit> findAllByEnVenteFlashTrue();
 
 }

@@ -7,11 +7,14 @@ import com.example.farmmate.Services.GProduit.PanierService;
 import com.example.farmmate.Services.GProduit.ProduitService;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("produit")
@@ -60,5 +63,31 @@ public class ProduitController {
 
         return produitService.updateStatusAndRemarque(idProduit, statusProduit, remarque);
     }
+    @GetMapping("/produits")
+    public ResponseEntity<List<Produit>> getProduitsVenteFlash() {
+        List<Produit> produits = produitService.getProduitsVenteFlash();
+        return ResponseEntity.ok(produits);
+    }
 
+    @GetMapping("/status")
+    public ResponseEntity<Map<String, Object>> getVenteFlashStatus() {
+        Map<String, Object> response = new HashMap<>();
+        response.put("active", produitService.isVenteFlashActive());
+        response.put("nombreProduits", produitService.getProduitsVenteFlash().size());
+        return ResponseEntity.ok(response);
+    }
+
+    // Pour les tests, permettre l'activation manuelle de la vente flash
+    @GetMapping("/activer")
+    public ResponseEntity<String> activerVenteFlash() {
+        produitService.activerVenteFlash();
+        return ResponseEntity.ok("Vente flash activée avec succès");
+    }
+
+    // Pour les tests, permettre la désactivation manuelle de la vente flash
+    @GetMapping("/desactiver")
+    public ResponseEntity<String> desactiverVenteFlash() {
+        produitService.desactiverVenteFlash();
+        return ResponseEntity.ok("Vente flash désactivée avec succès");
+    }
 }

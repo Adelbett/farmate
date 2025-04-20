@@ -1,6 +1,7 @@
 package com.example.farmmate.Controller.GProduit;
 
 import com.example.farmmate.Entities.GProduit.Panier;
+import com.example.farmmate.Entities.GProduit.PanierProduit;
 import com.example.farmmate.Entities.GProduit.Produit;
 import com.example.farmmate.Services.GProduit.PanierService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,9 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 @RestController
 @RequestMapping("panier")
@@ -105,5 +104,11 @@ public class PanierController {
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
+    }
+    @GetMapping("/getProduitsDuPanierWithQuantity/{idUsersession}")
+
+    public List<Map<String, Object>> getProduitsDuPanierWithQuantity(Long idUsersession) {
+
+        return panierService.getProduitsDuPanierWithQuantity(idUsersession) ;
     }
     }

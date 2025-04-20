@@ -5,4 +5,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface PanierProduitRep extends JpaRepository<PanierProduit,Long> {
     void deleteAllByPanier_IdPanier(Long idPanier);
+    void findByPanierUserId( Long userId);
 }

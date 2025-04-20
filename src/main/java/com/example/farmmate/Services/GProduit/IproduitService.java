@@ -4,6 +4,8 @@ import com.example.farmmate.Entities.GProduit.Panier;
 import com.example.farmmate.Entities.GProduit.Produit;
 import com.example.farmmate.Entities.GProduit.StatusProduit;
 
+import java.time.LocalDate;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -25,4 +27,9 @@ public interface IproduitService {
     Map<String, Map<String, Double>> getStatsParCategorie(Long idUser);
     List<Produit> getProduitsFaibleStock(Long idUser, int pourcentage);
     Map<String, Object> getStatistiquesResume(Long idUser);
+    public void activerVenteFlash();
+    public void desactiverVenteFlash();
+    public List<Produit> getProduitsVenteFlash();
+    public boolean isVenteFlashActive();
+    public LocalDate convertToLocalDate(Date dateToConvert);
     }

@@ -36,7 +36,7 @@ public class Produit {
     private String remarque  ;
     private int countt  ;
     private int prixReel  ;
-
+    private boolean enVenteFlash = false;
     @JsonIgnore
     @OneToMany(mappedBy = "produit" )
     Set<PanierProduit> panierProduits;

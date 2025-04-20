@@ -17,5 +17,5 @@ public interface IpanierService {
     public List<Produit> getProduitsDuPanier(Long idUsersession);
     public Panier modifierQuantitePanier(Long idUsersession, Long idproduit, int nouvelleQuantite) ;
     public Map<String, Object> createPersonalizedCart(Long userId, int budget, String category);
-    public List<Produit> findSuitableProducts(int budget, String category);
+    public List<Map<String, Object>> getProduitsDuPanierWithQuantity(Long idUsersession);
 }

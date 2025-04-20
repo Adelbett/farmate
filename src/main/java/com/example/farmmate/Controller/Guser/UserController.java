@@ -1,6 +1,7 @@
 package com.example.farmmate.Controller.Guser;
 
 import com.example.farmmate.Entities.Guser.Agriculteur;
+import com.example.farmmate.Entities.Guser.User;
 import com.example.farmmate.Services.Guser.IuserService;
 import com.example.farmmate.Services.Guser.UserService;
 import lombok.AllArgsConstructor;
@@ -18,4 +19,8 @@ public class UserController  {
     @PostMapping("addspec")
     public Agriculteur addUser(@RequestBody Agriculteur agriculteur) {
         return userServ.addUser(agriculteur);    }
+    @GetMapping("/getUserById/{idUser}")
+    public User getUserById(@PathVariable Long idUser) {
+        return userServ.getUserById(idUser);
+    }
 }

@@ -298,7 +298,7 @@ public class PanierService implements IpanierService{
 
         if (category != null && !category.isEmpty()) {
             try {
-                CategorieProduit cat = CategorieProduit.valueOf(category.toUpperCase());
+                CategorieProduit cat = CategorieProduit.valueOf(category);
                 produitsDisponibles = produitsDisponibles.stream()
                         .filter(p -> p.getCategorieProduit() == cat)
                         .collect(Collectors.toList());
@@ -468,45 +468,33 @@ public class PanierService implements IpanierService{
         return result; }
 
     @Override
-    public List<Produit> findSuitableProducts(int budget, String category) {
-        List<Produit> allProducts = produitrep.findAll();
-        LocalDate currentDate = LocalDate.now();
-
-        // Filtrer d'abord par statut et catégorie (filtres de base)
-        List<Produit> filtresBase = allProducts.stream()
-                .filter(p -> p.getStatusProduit().equals(StatusProduit.Disponible.toString()))
-                .filter(p -> category == null || category.isEmpty() || p.getCategorieProduit().toString().equals(category))
-                .collect(Collectors.toList());
-
-        // Produits qui respectent au moins une des conditions
-        List<Produit> produitsValides = filtresBase.stream()
-                .filter(p ->
-                        // Condition 1: Bonne date d'expiration
-                        (p.getDateExp() != null &&
-                                p.getDateExp().toLocalDate().isAfter(currentDate) &&
-                                p.getDateExp().toLocalDate().isBefore(currentDate.plusMonths(3)))
-                                ||
-                                // Condition 2: Bon stock
-                                (p.getStockProduit() >= 10 && p.getStockProduit() <= 500)
-                                ||
-                                // Condition 3: Dans le budget
-                                (p.getPrixProduit() * 10 <= budget)
-                )
-                .collect(Collectors.toList());
-
-        // Si des produits valides existent, les retourner
-        if (!produitsValides.isEmpty()) {
-            return produitsValides;
+    public List<Map<String, Object>> getProduitsDuPanierWithQuantity(Long idUsersession) {
+        // Récupérer le panier de l'utilisateur
+        Panier panier = panierRep.findByUserId(idUsersession);
+        if (panier == null) {
+            throw new RuntimeException("Panier non trouvé pour l'utilisateur ID: " + idUsersession);
         }
 
-        // Sinon, retourner des produits aléatoires qui respectent le budget
-        List<Produit> aleatoires = filtresBase.stream()
-                .filter(p -> p.getPrixProduit() * 10 <= budget)
-                .collect(Collectors.toList());
+        // Créer une liste de produits avec leur quantité
+        List<Map<String, Object>> produitsAvecQuantite = new ArrayList<>();
 
-        // Retourner jusqu'à 3 produits aléatoires
-        Collections.shuffle(aleatoires);
-        return aleatoires.stream().limit(3).collect(Collectors.toList());
+        // Parcourir les éléments de la table de jointure
+        for (PanierProduit panierProduit : panier.getPanierProduits()) {
+            Map<String, Object> produitMap = new HashMap<>();
+
+            // Récupérer le produit
+            Produit produit = panierProduit.getProduit();
+
+            // Ajouter le produit et sa quantité à la map
+            produitMap.put("produit", produit);
+            produitMap.put("quantitePanier", panierProduit.getQuantite());
+
+            produitsAvecQuantite.add(produitMap);
+        }
+
+        return produitsAvecQuantite;
     }
+
+
 }
 

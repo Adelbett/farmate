@@ -10,22 +10,32 @@ import com.example.farmmate.Repositories.GProduit.ProduitRep;
 import com.example.farmmate.Repositories.Guser.UserRep;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.CrossOrigin;
 
-import java.sql.Date;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
+import java.util.stream.Collectors;
 
-@AllArgsConstructor
 @Service
 @CrossOrigin("*")
 public class ProduitService implements IproduitService {
+
     @Autowired
 
     ProduitRep produitrep ;
+    @Autowired
+
     UserRep userRep ;
+    @Autowired
+
     PanierRep panierRep;
+    private boolean venteFlashActive = false;
+
+    private List<Produit> produitsVenteFlash;
+
 
     @Override
     public Produit addProduit(Produit produit, Long idUser) {
@@ -238,6 +248,106 @@ public class ProduitService implements IproduitService {
         resume.put("statsParCategorie", getStatsParCategorie(idUser));
 
         return resume;
+    }
+
+    @Override
+    @Scheduled(cron = "0 45 09 16 4 *")
+    public void activerVenteFlash() {
+
+        try {
+            System.out.println("Vérification vente flash exécutée à: " + new Date());
+
+            // Récupérer tous les produits disponibles
+            List<Produit> produitsDisponibles = produitrep.findAllByStatusProduit(StatusProduit.Disponible);
+
+            LocalDate today = LocalDate.now();
+            LocalDate limitDate = today.plusDays(10);
+            this.produitsVenteFlash = produitsDisponibles.stream()
+                    .filter(produit -> {
+                        LocalDate dateExp = convertToLocalDate(produit.getDateExp());
+                        return dateExp != null && dateExp.isBefore(limitDate) && !dateExp.isBefore(today);
+                    })
+                    .collect(Collectors.toList());
+
+            // Appliquer la réduction de 20% sur chaque produit
+            for (Produit produit : produitsVenteFlash) {
+                // Sauvegarder le prix original si ce n'est pas déjà fait
+
+                produit.setPrixProduit(produit.getPrixProduit());
+
+
+                // Appliquer la réduction de 20%
+                int prixReduit = (int) (produit.getPrixProduit() * 0.8);
+                produit.setPrixProduit(prixReduit);
+                produit.setEnVenteFlash(true);
+
+                // Sauvegarder les changements
+                produitrep.save(produit);
+            }
+
+            // Activer la vente flash
+            this.venteFlashActive = true;
+            // Rest of your method...
+
+        } catch (Exception e) {
+            System.err.println("Error in activerVenteFlash: " + e.getMessage());
+            e.printStackTrace();
+        }
+        // Filtrer les produits qui expirent dans moins de 10 jours
+
+
+        // Programmer la désactivation pour la fin du dimanche (23:59:59)
+        // En production, utilisez un autre @Scheduled pour cela
+    }
+
+    @Override
+    public void desactiverVenteFlash() {
+        if (this.produitsVenteFlash != null && !this.produitsVenteFlash.isEmpty()) {
+            // Restaurer les prix originaux
+            for (Produit produit : produitsVenteFlash) {
+                if ( produit.getPrixProduit() > 0) {
+                    produit.setPrixProduit(produit.getPrixProduit());
+                }
+                produit.setEnVenteFlash(false);
+                produitrep.save(produit);
+            }
+        }
+
+        // Désactiver la vente flash
+        this.venteFlashActive = false;
+        this.produitsVenteFlash = null;
+    }
+
+    @Override
+    public List<Produit> getProduitsVenteFlash() {
+        if (this.venteFlashActive && this.produitsVenteFlash != null) {
+            return this.produitsVenteFlash;
+        } else {
+            // Si ce n'est pas dimanche, vérifier quand même les produits marqués en vente flash
+            return produitrep.findAllByEnVenteFlashTrue();
+        }
+    }
+
+    @Override
+    public boolean isVenteFlashActive() {
+        return LocalDate.now().getDayOfWeek().getValue() == 7 || this.venteFlashActive;
+    }
+
+    @Override
+    public LocalDate convertToLocalDate(Date dateToConvert) {
+        if (dateToConvert == null) {
+            return null;
+        }
+
+        // Special handling for java.sql.Date
+        if (dateToConvert instanceof java.sql.Date) {
+            return ((java.sql.Date) dateToConvert).toLocalDate();
+        }
+
+        // For java.util.Date
+        return dateToConvert.toInstant()
+                .atZone(ZoneId.systemDefault())
+                .toLocalDate();
     }
 
 
