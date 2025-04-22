@@ -107,7 +107,7 @@ public class PanierController {
     }
     @GetMapping("/getProduitsDuPanierWithQuantity/{idUsersession}")
 
-    public List<Map<String, Object>> getProduitsDuPanierWithQuantity(Long idUsersession) {
+    public List<Map<String, Object>> getProduitsDuPanierWithQuantity(@PathVariable Long idUsersession) {
 
         return panierService.getProduitsDuPanierWithQuantity(idUsersession) ;
     }

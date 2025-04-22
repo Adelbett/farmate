@@ -7,7 +7,6 @@ import com.example.farmmate.Repositories.GProduit.PanierRep;
 import com.example.farmmate.Repositories.GProduit.ProduitRep;
 import com.example.farmmate.Repositories.Guser.UserRep;
 import com.example.farmmate.Services.GProduit.AchatService;
-import com.example.farmmate.Services.GProduit.PanierService;
 import com.stripe.exception.StripeException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,7 +33,7 @@ public class PaiementController {
     @Autowired
     private  PanierRep panierRep;
     @Autowired
-    private  UserRep userRep;
+    private UserRep userRep;
     @Autowired
     private  AchatService achatService;
 
@@ -59,8 +58,8 @@ public class PaiementController {
             // Création des paramètres de la session Stripe Checkout
             SessionCreateParams params = SessionCreateParams.builder()
                     .setMode(SessionCreateParams.Mode.PAYMENT)
-                    .setSuccessUrl(frontendUrl + "/payment-success?session_id={CHECKOUT_SESSION_ID}")
-                    .setCancelUrl(frontendUrl + "/payment-cancel")
+                    .setSuccessUrl(frontendUrl + "/dashboard/payment-success?session_id={CHECKOUT_SESSION_ID}")
+                    .setCancelUrl(frontendUrl + "/dashboard/payment-cancel")
                     .addLineItem(
                             SessionCreateParams.LineItem.builder()
                                     .setQuantity(1L)

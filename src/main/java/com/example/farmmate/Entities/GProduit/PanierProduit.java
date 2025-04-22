@@ -28,5 +28,5 @@ public class PanierProduit {
     @JoinColumn(name = "id_produit")
     private Produit produit;
 
-    private int quantite;  // Quantité du produit dans ce panier
+        private int quantite;  // Quantité du produit dans ce panier
 }

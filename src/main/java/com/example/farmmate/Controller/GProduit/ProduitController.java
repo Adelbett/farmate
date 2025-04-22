@@ -46,9 +46,9 @@ public class ProduitController {
     public List<Produit> retriveAll() {
         return produitService.retriveAll();
     }
-    @PostMapping("ListProduitByUser/{idUser}")
-    public List<Produit> ListProduitByUser (@PathVariable Long idUser) {
-       return  ListProduitByUser(idUser) ; }
+    @GetMapping("ListProduitByUser/{id}")
+    public List<Produit> ListProduitByUser (@PathVariable Long id)
+    {return  produitService.ListProduitByUser(id) ; }
     @GetMapping("en-attente")
     public List<Produit> getProduitsEnAttente() {
         return produitService.ListProduitByStatusEnAttente();

@@ -1,6 +1,5 @@
 package com.example.farmmate.Services.GProduit;
 
-import com.example.farmmate.Entities.GProduit.Panier;
 import com.example.farmmate.Entities.GProduit.Produit;
 import com.example.farmmate.Entities.GProduit.StatusProduit;
 import com.example.farmmate.Entities.Guser.Agriculteur;
@@ -8,7 +7,6 @@ import com.example.farmmate.Entities.Guser.User;
 import com.example.farmmate.Repositories.GProduit.PanierRep;
 import com.example.farmmate.Repositories.GProduit.ProduitRep;
 import com.example.farmmate.Repositories.Guser.UserRep;
-import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -251,7 +249,7 @@ public class ProduitService implements IproduitService {
     }
 
     @Override
-    @Scheduled(cron = "0 45 09 16 4 *")
+    @Scheduled(cron = "0 33 15 22 4 *")
     public void activerVenteFlash() {
 
         try {

@@ -11,5 +11,4 @@ import lombok.Setter;
 @DiscriminatorValue("agriculteur")
 
 public class Agriculteur extends User{
-
 }
