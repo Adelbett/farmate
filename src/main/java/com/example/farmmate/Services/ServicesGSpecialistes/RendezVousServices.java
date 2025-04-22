@@ -4,6 +4,7 @@ import com.example.farmmate.Entities.GRdv.*;
 import com.example.farmmate.Entities.Guser.Specialist;
 import com.example.farmmate.Entities.Guser.User;
 import com.example.farmmate.Repositories.RepoGSpescialistes.*;
+import com.example.farmmate.Repositories.UserRep;
 import com.example.farmmate.Services.ServicesGSpecialistes.IRendezVousServices;
 import jakarta.jws.soap.SOAPBinding;
 import jakarta.persistence.EntityNotFoundException;
@@ -28,7 +29,7 @@ public class RendezVousServices implements IRendezVousServices {
 
     private ISpecPointsRepository specialistPointsRepository;
     private IRendezVousRepository rendezVousRepository;
-    private IUserRepo userRepo;
+    private UserRep userRepo;
     private IDisponibiliteRepository disponibiliteRepository;
 private ICriseAgricoleRepository criseAgricoleRepository;
 private DisponibiliteServices disponibiliteServices;
@@ -355,6 +356,12 @@ rendezVous.setCriseAgricole(criseAgricole);
 
     @Override
     public RendezVous makeAnAppointment(RendezVous rendezVous, Long idDisponibilite, Long idUser) {
+        Disponibilite disponibilite = disponibiliteRepository.findById(idDisponibilite)
+                .orElseThrow(() -> new RuntimeException("Disponibilité non trouvée avec l'ID : " + idDisponibilite));
+        // Add this code after retrieving the disponibilite in makeAnAppointment
+        if (isSpecialistTemporarilyUnavailable(disponibilite.getSpecialist().getIdUser())) {
+            throw new RuntimeException("Le spécialiste a atteint la limite de rendez-vous dans les 30 dernières minutes. Veuillez réessayer plus tard.");
+        }
         // ❌ Interdire aujourd'hui ou une date dans le passé
         if (!rendezVous.getDateRdv().isAfter(LocalDate.now())) {
             throw new RuntimeException("La date du rendez-vous doit être ultérieure à aujourd'hui.");
@@ -379,8 +386,7 @@ rendezVous.setCriseAgricole(criseAgricole);
         User user = userRepo.findById(idUser)
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé avec l'ID : " + idUser));
         // 2. Récupérer la disponibilité avec l'ID
-        Disponibilite disponibilite = disponibiliteRepository.findById(idDisponibilite)
-                .orElseThrow(() -> new RuntimeException("Disponibilité non trouvée avec l'ID : " + idDisponibilite));
+
 
         // 3. Vérifier si le jour du rendez-vous est le même que celui de la disponibilité
         if (!JourSemaine.fromDayOfWeek(rendezVous.getDateRdv().getDayOfWeek()).equals(disponibilite.getJour())) {

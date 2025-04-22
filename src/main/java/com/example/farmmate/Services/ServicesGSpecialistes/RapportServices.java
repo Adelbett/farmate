@@ -4,8 +4,12 @@ import com.example.farmmate.Entities.GRdv.CriseAgricole;
 import com.example.farmmate.Entities.GRdv.NiveauGravite;
 import com.example.farmmate.Entities.GRdv.Rapport;
 import com.example.farmmate.Entities.GRdv.StatusRdv;
+import com.example.farmmate.Entities.Guser.User;
 import com.example.farmmate.Repositories.RepoGSpescialistes.ICriseAgricoleRepository;
 import com.example.farmmate.Repositories.RepoGSpescialistes.IRapportRepository;
+import com.example.farmmate.Repositories.UserRep;
+import com.example.farmmate.Services.IuserService;
+import jakarta.jws.soap.SOAPBinding;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,7 +18,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @AllArgsConstructor
 @Service
@@ -23,10 +32,41 @@ public class RapportServices implements IRapportServices {
     private IRapportRepository rapportRepository;
     private ICriseAgricoleRepository criseAgricoleRepository;
     private  ImageAnalysisService imageAnalysisService;
-
-
+private UserRep userRep;
     @Override
-    public Rapport addRapport(Rapport rapport, Long idCrise) {
+    public Map<String, Integer> getDiseasesStatistics() {
+        // Récupérer tous les rapports
+        List<Rapport> rapports = rapportRepository.findAll();
+
+        // Map pour stocker les statistiques (maladie -> fréquence)
+        Map<String, Integer> diseaseStats = new HashMap<>();
+
+        // Regex pour extraire les maladies et leurs pourcentages de confiance
+        Pattern pattern = Pattern.compile("- ([^(]+)\\s*\\(confiance\\s*:\\s*(\\d+(?:[.,]\\d+)?)%\\)");
+
+        for (Rapport rapport : rapports) {
+            String observation = rapport.getObservation();
+            if (observation != null && !observation.isEmpty()) {
+                Matcher matcher = pattern.matcher(observation);
+                while (matcher.find()) {
+                    String disease = matcher.group(1).trim();
+                    // Incrémenter le compteur pour cette maladie
+                    diseaseStats.put(disease, diseaseStats.getOrDefault(disease, 0) + 1);
+                }
+            }
+        }
+
+        // Trier les résultats par fréquence (du plus fréquent au moins fréquent)
+        Map<String, Integer> sortedStats = new LinkedHashMap<>();
+        diseaseStats.entrySet().stream()
+                .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
+                .forEach(entry -> sortedStats.put(entry.getKey(), entry.getValue()));
+
+        return sortedStats;
+    }
+    @Override
+    public Rapport addRapport(Rapport rapport, Long idCrise,Long idSpec) {
+
         CriseAgricole criseAgricole = criseAgricoleRepository.findById(idCrise)
                 .orElseThrow(() -> new RuntimeException("CriseAgricole introuvable avec ID : " + idCrise));
 
@@ -35,7 +75,7 @@ public class RapportServices implements IRapportServices {
 
         // Associer le rapport à la crise (relation bidirectionnelle)
         criseAgricole.setRapport(rapport);
-
+        rapport.setSpecId(idSpec);
         // Sauvegarde
         return rapportRepository.save(rapport);
     }

@@ -1,11 +1,10 @@
 package com.example.farmmate.Services.ServicesGSpecialistes;
 
 import com.example.farmmate.Entities.GRdv.Disponibilite;
-import com.example.farmmate.Entities.Guser.Role;
 import com.example.farmmate.Entities.Guser.Specialist;
 import com.example.farmmate.Entities.Guser.User;
 import com.example.farmmate.Repositories.RepoGSpescialistes.IDisponibiliteRepository;
-import com.example.farmmate.Repositories.RepoGSpescialistes.IUserRepo;
+import com.example.farmmate.Repositories.UserRep;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -20,7 +19,7 @@ public class DisponibiliteServices implements IDisponibiliteServices {
     @Autowired
 
     private IDisponibiliteRepository disponibiliteRepository;
-    private IUserRepo userRepo;
+    private UserRep userRepo;
 
     @Override
     public Disponibilite addDisponibilite(Disponibilite disponibilite, Long idConnected) {

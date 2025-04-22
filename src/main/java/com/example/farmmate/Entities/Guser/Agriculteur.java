@@ -1,3 +1,4 @@
+
 package com.example.farmmate.Entities.Guser;
 
 import jakarta.persistence.DiscriminatorValue;
@@ -9,6 +10,6 @@ import lombok.Setter;
 @Getter
 @Setter
 @DiscriminatorValue("agriculteur")
-
 public class Agriculteur extends User{
 }
+

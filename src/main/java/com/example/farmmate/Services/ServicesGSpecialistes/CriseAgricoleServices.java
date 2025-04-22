@@ -5,6 +5,7 @@ import com.example.farmmate.Entities.Guser.Specialist;
 import com.example.farmmate.Entities.Guser.TypeSpecialiste;
 import com.example.farmmate.Entities.Guser.User;
 import com.example.farmmate.Repositories.RepoGSpescialistes.*;
+import com.example.farmmate.Repositories.UserRep;
 import com.example.farmmate.Services.ServicesGSpecialistes.ICriseAgricoleServices;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
@@ -22,7 +23,7 @@ import java.util.stream.Collectors;
 public class CriseAgricoleServices implements ICriseAgricoleServices {
     @Autowired
     private ICriseAgricoleRepository criseAgricoleRepository;
-    private IUserRepo userRepo;
+    private UserRep userRepo;
     private IRendezVousRepository rendezVousRepository;
     private MeteoService meteoService;
     private GeocodingService geocodingService;

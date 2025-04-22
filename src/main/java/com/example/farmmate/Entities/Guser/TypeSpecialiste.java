@@ -1,3 +1,4 @@
+
 package com.example.farmmate.Entities.Guser;
 
 public enum TypeSpecialiste {
@@ -7,3 +8,4 @@ public enum TypeSpecialiste {
     Agronome_spécialisé_en_oléagineux,
     Spécialiste_en_légumineuses
 }
+

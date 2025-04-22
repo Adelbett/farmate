@@ -19,9 +19,9 @@ public class RapportRestController {
     @Autowired
     private IRapportServices rapportServices;
 
-    @PostMapping("addRapport/{idCrise}")
-    public Rapport addRapport(@RequestBody Rapport rapport,@PathVariable Long idCrise){
-        return rapportServices.addRapport(rapport,idCrise);
+    @PostMapping("addRapport/{idCrise}/{idSpec}")
+    public Rapport addRapport(@RequestBody Rapport rapport,@PathVariable Long idCrise,@PathVariable Long idSpec){
+        return rapportServices.addRapport(rapport,idCrise,idSpec);
     }
 
     @PutMapping("updateRapport/{idRapport}")
@@ -60,5 +60,11 @@ public class RapportRestController {
         response.put("result", analysisResult);
 
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/diseases-statistics")
+    public ResponseEntity<Map<String, Integer>> getDiseasesStatistics() {
+        Map<String, Integer> statistics = rapportServices.getDiseasesStatistics();
+        return ResponseEntity.ok(statistics);
     }
 }
