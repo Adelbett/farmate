@@ -5,7 +5,7 @@ import com.example.farmmate.Entities.Guser.User;
 import com.example.farmmate.Repositories.GProduit.PanierProduitRep;
 import com.example.farmmate.Repositories.GProduit.PanierRep;
 import com.example.farmmate.Repositories.GProduit.ProduitRep;
-import com.example.farmmate.Repositories.Guser.UserRep;
+import com.example.farmmate.Repositories.UserRep;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

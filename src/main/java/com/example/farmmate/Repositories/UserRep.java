@@ -1,4 +1,4 @@
-package com.example.farmmate.Repositories.Guser;
+package com.example.farmmate.Repositories;
 
 import com.example.farmmate.Entities.Guser.User;
 import org.springframework.data.jpa.repository.JpaRepository;

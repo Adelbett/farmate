@@ -5,7 +5,7 @@ import com.example.farmmate.Entities.GProduit.PanierProduit;
 import com.example.farmmate.Entities.Guser.User;
 import com.example.farmmate.Repositories.GProduit.PanierRep;
 import com.example.farmmate.Repositories.GProduit.ProduitRep;
-import com.example.farmmate.Repositories.Guser.UserRep;
+import com.example.farmmate.Repositories.UserRep;
 import com.example.farmmate.Services.GProduit.AchatService;
 import com.stripe.exception.StripeException;
 import org.springframework.beans.factory.annotation.Value;

@@ -7,7 +7,7 @@ import com.example.farmmate.Entities.Guser.User;
 import com.example.farmmate.Repositories.GProduit.HistoriqueAchatRep;
 import com.example.farmmate.Repositories.GProduit.ProduitRep;
 import com.example.farmmate.Repositories.GProduit.ReclamationRep;
-import com.example.farmmate.Repositories.Guser.UserRep;
+import com.example.farmmate.Repositories.UserRep;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;

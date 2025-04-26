@@ -6,7 +6,7 @@ import com.example.farmmate.Entities.Guser.Agriculteur;
 import com.example.farmmate.Entities.Guser.User;
 import com.example.farmmate.Repositories.GProduit.PanierRep;
 import com.example.farmmate.Repositories.GProduit.ProduitRep;
-import com.example.farmmate.Repositories.Guser.UserRep;
+import com.example.farmmate.Repositories.UserRep;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;

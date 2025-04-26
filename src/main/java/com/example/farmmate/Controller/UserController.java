@@ -1,4 +1,4 @@
-package com.example.farmmate.Controller.Guser;
+package com.example.farmmate.Controller;
 
 import com.example.farmmate.Entities.Guser.Agriculteur;
 import com.example.farmmate.Entities.Guser.Specialist;
