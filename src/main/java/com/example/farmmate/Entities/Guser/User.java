@@ -23,6 +23,7 @@ public class User {
 
     private String name;
     private String lastName;
+
     @Enumerated(EnumType.STRING)
     private Role role;
 
@@ -30,4 +31,5 @@ public class User {
 
 
 }
+
 

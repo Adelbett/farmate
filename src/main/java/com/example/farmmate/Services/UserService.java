@@ -47,8 +47,10 @@ public class UserService  implements IuserService {
     }
 
     @Override
+
     public User signIn(String email, String password) {
         User user = userRepo.findByEmail(email);
+
         if (user == null) {
             throw new RuntimeException("Utilisateur non trouvé");
         }
@@ -75,5 +77,6 @@ public class UserService  implements IuserService {
         specialist.setRole(Role.Specialist);
         return userRepo.save(specialist);
     }
+
 
 }

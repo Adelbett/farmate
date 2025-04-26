@@ -1,10 +1,12 @@
 package com.example.farmmate.Entities.GProduit;
-import com.example.farmmate.Entities.Guser.User;
+import com.example.farmmate.Entities.Guser.Agriculteur;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.sql.Date;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -27,10 +29,16 @@ public class Produit {
     private StatusProduit statusProduit;
     @Enumerated(EnumType.STRING)
     private CategorieProduit categorieProduit;
+    private String description ;
+    private String remarque  ;
+    private int countt  ;
+    private int prixReel  ;
+    private boolean enVenteFlash = false;
+    @JsonIgnore
+    @OneToMany(mappedBy = "produit" )
+    Set<PanierProduit> panierProduits;
      @ManyToOne
-     Panier panier;
-     @ManyToOne
-     User user ;
+     Agriculteur agriculteur ;
 
 
 }

@@ -1,10 +1,12 @@
 package com.example.farmmate.Entities.GProduit;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.sql.Date;
+import java.util.HashSet;
 import java.util.Set;
 
 @Getter
@@ -19,8 +21,12 @@ public class Panier {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idPanier ;
     private Date dateCreation ;
-    @OneToMany(mappedBy = "panier")
-    Set<Produit>produits;
+
+    // Relation many-to-many via table de jointure PanierProduit
+    @OneToMany(mappedBy = "panier", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference
+    private Set<PanierProduit> panierProduits = new HashSet<>();
     long userId;
+
 
 }
