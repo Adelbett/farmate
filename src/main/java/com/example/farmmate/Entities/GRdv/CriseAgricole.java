@@ -1,5 +1,6 @@
 package com.example.farmmate.Entities.GRdv;
 
+import com.fasterxml.jackson.annotation.*;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -12,15 +13,24 @@ import java.io.Serializable;
 @NoArgsConstructor
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
+@JsonIdentityInfo(
+        generator = ObjectIdGenerators.PropertyGenerator.class,
+        property = "idCrise"
+)
 public class CriseAgricole implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
    long idCrise ;
 
+    long userId;
     @Enumerated(EnumType.STRING)
    TypeCulture culture ; //enum
-Float superficie;
+
+Float superficie;  //impactée
 String localisation ; //avec maps
+
+    @Lob
+    @Column(columnDefinition = "LONGTEXT")
 String image; //s il veut poster une image de probleme
 
 /*@ElementCollection
@@ -29,10 +39,17 @@ List<String> descrptionDeProblemeAvecImage;*/
 Float temperature;
 Float humidite;
 
-Float estimationRisque; //pour des previsions
-    @OneToOne
+Float estimationRisque; //pour des previsions , si risque elevé prise de rdv auto ou prop directe
+
+
+
+
+    @OneToOne(mappedBy = "criseAgricole", cascade = CascadeType.ALL, orphanRemoval = true)
+     @JsonIgnore
     RendezVous rendezvous;
 
-    @OneToOne
+
+    @OneToOne(mappedBy = "criseagricole", cascade = CascadeType.ALL, orphanRemoval = true)
+ // Gère la sérialisation de la relation
     Rapport rapport;
 }

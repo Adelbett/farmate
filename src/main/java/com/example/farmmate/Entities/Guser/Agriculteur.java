@@ -1,3 +1,4 @@
+
 package com.example.farmmate.Entities.Guser;
 
 import jakarta.persistence.DiscriminatorValue;
@@ -12,3 +13,4 @@ import lombok.Setter;
 
 public class Agriculteur extends User{
 }
+
