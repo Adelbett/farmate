@@ -94,4 +94,5 @@ public class UserController {
         User user = userServ.getUserById(userId);
         return ResponseEntity.ok(user);
     }
+
 }

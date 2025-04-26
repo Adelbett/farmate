@@ -48,7 +48,7 @@ public class UserService  implements IuserService {
 
     @Override
     public User signIn(String username, String password) {
-        User user = userRepo.findByUsername(username);
+        User user = userRepo.findByEmail(username);
         if (user == null) {
             throw new RuntimeException("Utilisateur non trouvé");
         }
@@ -65,13 +65,8 @@ public class UserService  implements IuserService {
     @Override
     public Agriculteur addAgriculteur(Agriculteur agriculteur) {
 
-        agriculteur.setEmail(agriculteur.getEmail());
-        agriculteur.setPassword(agriculteur.getPassword());
-        agriculteur.setName(agriculteur.getName());
-        agriculteur.setPhone(agriculteur.getPhone());
-        agriculteur.setUsername(agriculteur.getUsername());
-        agriculteur.setLastName(agriculteur.getLastName());
-        agriculteur.setRole(Role.User);
+
+        agriculteur.setRole(Role.Agriculteur);
         return userRepo.save(agriculteur);
     }
 
@@ -79,5 +74,6 @@ public class UserService  implements IuserService {
     public Specialist addSpecialist(Specialist specialist) {
         return userRepo.save(specialist);
     }
+
 
 }

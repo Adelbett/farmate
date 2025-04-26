@@ -12,6 +12,7 @@ import lombok.Setter;
 @Setter
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(name = "role_type", discriminatorType = DiscriminatorType.STRING)
+
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -22,6 +23,7 @@ public class User {
     private String phone;
     private String name;
     private String lastName;
+
 
     @Enumerated(EnumType.STRING)
     private Role role;
